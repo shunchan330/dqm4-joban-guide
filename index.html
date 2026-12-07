@@ -3,305 +3,547 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DQM4 はじめの一歩 図解ガイド</title>
+<title>DQM4 攻略ノート|ビアンカ・フローラ 図解攻略</title>
 <meta name="robots" content="noindex">
 <style>
 :root{--bg:#10142a;--win:#0b0e1f;--line:#e9ecff;--gold:#ffd84a;--pink:#ff8fc7;--blue:#7cc4ff;--green:#7de39a;--red:#ff7a6b;--mute:#a8aecb}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% -10%,#2a3270,#10142a 60%);color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;line-height:1.7;font-size:16px}
-.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
-h1{font-size:26px;text-align:center;margin:10px 0 2px;letter-spacing:.05em}
-h1 small{display:block;font-size:13px;color:var(--mute);font-weight:normal}
-.win{background:var(--win);border:3px solid var(--line);border-radius:10px;box-shadow:0 0 0 3px #000,0 6px 20px #0008;padding:16px;margin:22px 0}
-.win h2{margin:-30px 0 10px;display:inline-block;background:var(--win);padding:0 10px;font-size:19px;color:var(--gold)}
-.toc a{color:var(--blue);text-decoration:none;display:block}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0}
-.node{border:2px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center;background:#1a2050;font-size:14px}
-.node b{display:block;font-size:15px}
-.arrow{color:var(--gold);font-size:20px}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:620px){.hero{grid-template-columns:1fr}}
-.side{border-radius:10px;padding:10px;border:2px solid}
-.side.b{border-color:var(--gold);background:#2b2410}
-.side.f{border-color:var(--blue);background:#0f2236}
-.side h3{margin:0 0 6px;font-size:17px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid #3a4170;padding:4px 6px;text-align:center}
-th{background:#202760}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#2a3270,#10142a 60%) fixed;color:#fff;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7;font-size:16px;overflow-x:hidden}
+.wrap{max-width:900px;margin:0 auto;padding:10px 12px 80px}
+header h1{font-size:24px;text-align:center;margin:12px 0 0;letter-spacing:.04em}
+header p{text-align:center;color:var(--mute);font-size:12.5px;margin:2px 0 8px}
+nav{position:sticky;top:0;z-index:9;background:#0b0e1fee;backdrop-filter:blur(6px);border-bottom:2px solid #3a4170;margin:0 -12px;padding:6px 8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;color:#fff;text-decoration:none;font-size:13.5px;padding:5px 11px;border-radius:16px;background:#1f2658;border:1px solid #4a5290;white-space:nowrap}
+nav a.on{background:var(--gold);color:#000;border-color:var(--gold);font-weight:bold}
+section{display:none}section.on{display:block}
+.win{background:var(--win);border:3px solid var(--line);border-radius:10px;box-shadow:0 0 0 3px #000,0 6px 20px #0008;padding:16px 14px;margin:26px 0 18px}
+.win h2{margin:-31px 0 10px;display:inline-block;background:var(--win);padding:0 10px;font-size:18px;color:var(--gold)}
+h3{font-size:16px;margin:16px 0 6px;color:var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
+th,td{border:1px solid #3a4170;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#202760;text-align:center}
+td:first-child{min-width:6.5em}
+td.c{text-align:center}
 .y{color:var(--green);font-weight:bold}.n{color:var(--red);font-weight:bold}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.card{border:2px solid #4a5290;border-radius:10px;padding:10px;background:#161b3e;position:relative}
-.card.best{border-color:var(--gold);box-shadow:0 0 12px #ffd84a55}
-.card .tag{position:absolute;top:-11px;right:8px;background:var(--gold);color:#000;font-size:12px;font-weight:bold;padding:1px 8px;border-radius:9px}
-.card .ico{font-size:30px;line-height:1}
-.card b{font-size:16px}
-.kei{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;margin-left:4px;color:#000;vertical-align:middle}
-.k-dra{background:#ff9b6b}.k-aku{background:#c79bff}.k-sli{background:#7cc4ff}.k-ju{background:#7de39a}.k-shi{background:#cfcfcf}.k-mono{background:#f5d76e}
-.card p{margin:4px 0 0;font-size:13.5px;color:#dfe3ff}
-.stars{color:var(--gold);font-size:13px}
-.verdict{display:grid;gap:8px}
-.verdict div{background:#1a2050;border-left:6px solid var(--gold);padding:8px 10px;border-radius:6px}
-.rank{display:flex;gap:4px;align-items:flex-end;justify-content:center;margin:10px 0 4px;flex-wrap:nowrap}
-.rank div{flex:1;max-width:70px;text-align:center;border-radius:6px 6px 0 0;background:linear-gradient(#ffd84a,#c78b14);color:#000;font-weight:bold;font-size:15px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px}
-.rank div span{font-size:10.5px;font-weight:normal}
-.mix{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}
-.pill{border-radius:20px;padding:4px 12px;background:#26306e;border:2px solid #6670c0;font-size:14px}
-body{overflow-x:hidden}td{overflow-wrap:anywhere}
-.pill.s{border-color:var(--gold);background:#4a3a08}
-.pill.goal{border-color:var(--pink);background:#4a1838;font-weight:bold}
-.op{color:var(--gold);font-weight:bold;font-size:18px}
-.cnt{font-size:11px;background:var(--pink);color:#000;border-radius:8px;padding:0 6px;margin-left:4px;vertical-align:middle}
-.route{border:1px dashed #5a63a8;border-radius:10px;padding:8px 10px;margin:10px 0}
-.route h4{margin:0 0 4px;font-size:15px;color:var(--blue)}
 .note{font-size:12.5px;color:var(--mute)}
-.tree{font-size:14px}
-.tree .lv{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0}
-.tree .dn{text-align:center;color:var(--gold);font-size:18px;line-height:1}
-ul{padding-left:20px;margin:6px 0}
-li{margin:3px 0}
-.box{background:#1a2050;border-radius:8px;padding:8px 10px;margin:8px 0}
+.box{background:#1a2050;border-radius:8px;padding:9px 11px;margin:8px 0}
+.warn{background:#3a1420;border-left:6px solid var(--red);border-radius:6px;padding:8px 10px;margin:8px 0}
+.tip{background:#13321f;border-left:6px solid var(--green);border-radius:6px;padding:8px 10px;margin:8px 0}
+.gold{color:var(--gold);font-weight:bold}
+ul,ol{padding-left:20px;margin:6px 0}li{margin:3px 0}
 a{color:var(--blue)}
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:10px;align-items:flex-start;background:#161b3e;border:1px solid #3a4170;border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.chk li input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#ffd84a}
+.chk li.done{opacity:.45}.chk li.done b{text-decoration:line-through}
+.chk li .d{font-size:12.5px;color:#cfd4f5;display:block}
+.bar{height:12px;background:#222a5a;border-radius:6px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd84a,#ff8fc7);width:0;transition:width .3s}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px 0}
+.node{border:2px solid var(--line);border-radius:8px;padding:5px 9px;text-align:center;background:#1a2050;font-size:13.5px}
+.node b{display:block;font-size:14.5px}
+.arrow{color:var(--gold);font-size:18px}
+/* chapters */
+.ch{display:grid;grid-template-columns:52px 1fr;gap:10px;margin:10px 0}
+.ch .no{background:var(--gold);color:#000;border-radius:10px;font-weight:bold;text-align:center;padding-top:6px;font-size:13px;line-height:1.3}
+.ch .no big{display:block;font-size:22px}
+.ch .bd{background:#161b3e;border:1px solid #3a4170;border-radius:10px;padding:8px 11px}
+.ch .bd h4{margin:0 0 4px;font-size:16px}
+.boss{display:inline-block;background:#4a1838;border:1px solid var(--pink);border-radius:12px;padding:0 8px;font-size:12.5px;margin:2px 3px 2px 0}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{border:2px solid #4a5290;border-radius:10px;padding:10px;background:#161b3e;position:relative}
+.card.best{border-color:var(--gold);box-shadow:0 0 12px #ffd84a44}
+.card .tag{position:absolute;top:-11px;right:8px;background:var(--gold);color:#000;font-size:11.5px;font-weight:bold;padding:1px 8px;border-radius:9px}
+.card b.t{font-size:16px}
+.card p{margin:4px 0 0;font-size:13.5px;color:#dfe3ff}
+.rk{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;margin-left:4px;background:#ffd84a;color:#000;font-weight:bold;vertical-align:middle}
+.kei{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;margin-left:3px;color:#000;vertical-align:middle;background:#bbb}
+.mix{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin:7px 0}
+.pill{border-radius:20px;padding:3px 11px;background:#26306e;border:2px solid #6670c0;font-size:13.5px}
+.pill.goal{border-color:var(--pink);background:#4a1838;font-weight:bold}
+.pill.s{border-color:var(--gold);background:#4a3a08}
+.op{color:var(--gold);font-weight:bold;font-size:17px}
+.line{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.line .pill{font-size:13px}
+.line .ar{color:var(--gold)}
+.rank{display:flex;gap:4px;align-items:flex-end;justify-content:center;margin:10px 0 4px}
+.rank div{flex:1;max-width:70px;text-align:center;border-radius:6px 6px 0 0;background:linear-gradient(#ffd84a,#c78b14);color:#000;font-weight:bold;font-size:15px;padding-top:4px}
+.rank div span{display:block;font-size:10.5px;font-weight:normal}
+.vid{display:grid;grid-template-columns:1fr;gap:6px}
+.vid a{display:block;background:#161b3e;border:1px solid #3a4170;border-radius:8px;padding:6px 10px;text-decoration:none;color:#fff;font-size:13.5px}
+.vid a span{color:var(--mute);font-size:12px;display:block}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+.side{border-radius:10px;padding:10px;border:2px solid}
+.side.b{border-color:var(--gold);background:#2b2410}.side.f{border-color:var(--blue);background:#0f2236}
+.side h4{margin:0 0 6px}
 .foot{font-size:12px;color:var(--mute);text-align:center;margin-top:30px}
+.upd{font-size:12px;text-align:center;color:var(--green)}
 </style>
 </head>
 <body>
 <div class="wrap">
+<header>
+<h1>🐉 DQM4 攻略ノート</h1>
+<p>ドラゴンクエストモンスターズ4 枯れ木の国のビアンカ・フローラ|攻略動画30本+攻略サイトの情報を1ページに図解</p>
+<p class="upd">最終更新 2026-12-07|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
+</header>
+<nav id="nav">
+ <a href="#road">🏁 今夜やること</a>
+ <a href="#start">① はじめに</a>
+ <a href="#chart">② ストーリー</a>
+ <a href="#haigou">③ 配合のしくみ</a>
+ <a href="#mons">④ おすすめ配合</a>
+ <a href="#lv">⑤ レベル上げ・メダル・金策</a>
+ <a href="#care">⑥ 注意・DLC</a>
+ <a href="#src">📺 参考動画</a>
+</nav>
 
-<h1>🐉 DQM4 はじめの一歩 図解ガイド<small>ドラゴンクエストモンスターズ4 枯れ木の国のビアンカ・フローラ|最初の仲間・配合のしくみ・最初の配合ルート</small></h1>
-
-<div class="win toc">
-<h2>もくじ</h2>
-<a href="#s1">① 最初のモンスターの決まり方(質問フローチャート)</a>
-<a href="#s2">② 最初のモンスター8体の特徴</a>
-<a href="#s3">③ 結論:どれを選ぶ?</a>
-<a href="#s4">④ 配合のしくみ(ランク・プラス値・配合回数)</a>
-<a href="#s5">⑤ 最初のモンスターから作りやすいモンスター</a>
-<a href="#s6">⑥ 最初に捕まえておくと便利な野生モンスター</a>
-<a href="#s7">⑦ 先の目標(Sランクへの道しるべ)</a>
-</div>
-
-<!-- ① -->
-<div class="win" id="s1">
-<h2>① 最初のモンスターの決まり方</h2>
-<div class="flow">
- <div class="node"><b>主人公を選ぶ</b>ビアンカ or フローラ</div><div class="arrow">▶</div>
- <div class="node"><b>わたぼうの質問 ×3</b>はい / いいえ</div><div class="arrow">▶</div>
- <div class="node"><b>答えで1体決定</b>主人公ごとに4候補</div><div class="arrow">▶</div>
- <div class="node"><b>「いい感じ?」</b>「いいえ」で答え直せる</div>
-</div>
-<p class="note">※主人公の選択はその場ではやり直せません(ストーリーが進むと操作キャラは切り替えられる)。8体とも、あとで野生や配合で入手できるので「取り返しがつかない」ことはありません。</p>
-
-<div class="hero">
- <div class="side b">
-  <h3>👱‍♀️ ビアンカの質問</h3>
-  <ol style="margin:0 0 6px;padding-left:20px;font-size:14px">
-   <li>音楽をたくさん聴くほう?</li>
-   <li>休みの日は遊ぶより眠りたい?<span class="note">(結果に影響なし)</span></li>
-   <li>イタズラをしかけるのは好き?</li>
-  </ol>
-  <table>
-   <tr><th>Q1</th><th>Q3</th><th>もらえる仲間</th></tr>
-   <tr><td class="y">はい</td><td class="y">はい</td><td>🕯 おばけキャンドル</td></tr>
-   <tr><td class="y">はい</td><td class="n">いいえ</td><td>🍆 ナスビナーラ</td></tr>
-   <tr><td class="n">いいえ</td><td class="y">はい</td><td>😈 <b>ベビーサタン</b> ★</td></tr>
-   <tr><td class="n">いいえ</td><td class="n">いいえ</td><td>🌸 はなまきドラゴ</td></tr>
-  </table>
- </div>
- <div class="side f">
-  <h3>👩‍🦱 フローラの質問</h3>
-  <ol style="margin:0 0 6px;padding-left:20px;font-size:14px">
-   <li>宿題はコツコツ片づける?</li>
-   <li>キレイな景色より美味しいごはんが好き?</li>
-   <li>おしゃれにはこだわりがある?</li>
-  </ol>
-  <table>
-   <tr><th>Q1</th><th>Q2</th><th>Q3</th><th>もらえる仲間</th></tr>
-   <tr><td>どちらでも</td><td class="y">はい</td><td class="y">はい</td><td>🧀 フォンデュ</td></tr>
-   <tr><td class="y">はい</td><td>どちらでも</td><td class="n">いいえ</td><td>🌳 スライムツリー</td></tr>
-   <tr><td>どちらでも</td><td class="n">いいえ</td><td class="y">はい</td><td>🎩 ビッグハット</td></tr>
-   <tr><td class="n">いいえ</td><td>どちらでも</td><td class="n">いいえ</td><td>🐲 <b>ドラゴンキッズ</b> ★</td></tr>
-  </table>
-  <p class="note" style="margin:4px 0 0">迷ったら:ドラゴンキッズ=全部「いいえ」/フォンデュ=全部「はい」</p>
- </div>
-</div>
-</div>
-
-<!-- ② -->
-<div class="win" id="s2">
-<h2>② 最初のモンスター8体の特徴</h2>
-<p style="margin:0 0 10px;font-size:14px"><span style="color:var(--gold)">■ビアンカ側</span></p>
-<div class="cards">
- <div class="card"><div class="ico">🕯</div><b>おばけキャンドル</b><span class="kei k-mono">物質系</span>
-  <p>特性「火のコツ」で火炎斬り・メラが強く、MPも節約。守りは固いが素早さはやや低め。</p><div class="stars">序盤 ★★★☆ / 配合 ★★☆☆</div></div>
- <div class="card"><div class="ico">🍆</div><b>ナスビナーラ</b><span class="kei k-shi">自然系</span>
-  <p>MPが高く、特性「みかわしアップ」。サポート向き。ベビーサタンと組むとデザートデーモンに。</p><div class="stars">序盤 ★★☆☆ / 配合 ★★★☆</div></div>
- <div class="card best"><span class="tag">ビアンカならコレ</span><div class="ico">😈</div><b>ベビーサタン</b><span class="kei k-aku">悪魔系</span>
-  <p>かしこさが高く呪文「ドルマ」が強力。特性「ときどきインテ」。<b>配合で作ると7段階かかる</b>ので最初にもらうのがお得。</p><div class="stars">序盤 ★★★☆ / 配合 ★★★★</div></div>
- <div class="card"><div class="ico">🌸</div><b>はなまきドラゴ</b><span class="kei k-dra">ドラゴン系</span>
-  <p>攻撃力が高く「ギラ」で全体攻撃。素早さはやや低め。ドラゴン系なので配合素材としても使い道が多い。</p><div class="stars">序盤 ★★★☆ / 配合 ★★★☆</div></div>
-</div>
-<p style="margin:16px 0 10px;font-size:14px"><span style="color:var(--blue)">■フローラ側</span></p>
-<div class="cards">
- <div class="card"><span class="tag" style="background:var(--pink)">配合重視ならコレ</span><div class="ico">🧀</div><b>フォンデュ</b><span class="kei k-aku">悪魔系</span>
-  <p>特性「ヘロヘロボディ」=殴ってきた相手を1ターン行動不能にすることがある。特殊配合の行き先が多く、メタルハンター方面にも役立つ。</p><div class="stars">序盤 ★★☆☆ / 配合 ★★★★</div></div>
- <div class="card"><div class="ico">🌳</div><b>スライムツリー</b><span class="kei k-sli">スライム系</span>
-  <p>かしこさが高く、キアリー・ホイミなど回復技。回復役が最初からいる安心感。</p><div class="stars">序盤 ★★★☆ / 配合 ★★☆☆</div></div>
- <div class="card"><div class="ico">🎩</div><b>ビッグハット</b><span class="kei k-ju">魔獣系</span>
-  <p>スキル「息吹」で火の息・つめたい息などの全体ブレス。あとで「ブレスマスター」に進化する。</p><div class="stars">序盤 ★★★☆ / 配合 ★★☆☆</div></div>
- <div class="card best"><span class="tag">フローラならコレ</span><div class="ico">🐲</div><b>ドラゴンキッズ</b><span class="kei k-dra">ドラゴン系</span>
-  <p>最序盤から火の息・つめたい息の<b>全体ブレス</b>(能力値に左右されにくい)。会心率アップなどの特性つき。闘技場の連戦が楽。</p><div class="stars">序盤 ★★★★ / 配合 ★★★☆</div></div>
-</div>
-<p class="note">※★は攻略サイト4つの評価をまとめた目安です(公式の数値ではありません)。</p>
-</div>
-
-<!-- ③ -->
-<div class="win" id="s3">
-<h2>③ 結論:どれを選ぶ?</h2>
-<div class="verdict">
- <div>🥇 <b>とにかく序盤を楽に進めたい → フローラで「ドラゴンキッズ」</b><br><span class="note">全体ブレスで雑魚戦・闘技場が速い。4サイト中3サイトが推薦。質問は全部「いいえ」。</span></div>
- <div>🥈 <b>ビアンカを選ぶ → 「ベビーサタン」</b><br><span class="note">ドルマ+高かしこさ。配合で作ると長いルートが必要なので最初にもらうのが一番トク。Q1「いいえ」→Q3「はい」。</span></div>
- <div>🥉 <b>配合を早く楽しみたい → フローラで「フォンデュ」</b><br><span class="note">配合先が多い。ベビーサタン→デザートデーモン→アークデーモンへの近道の起点になる。質問は全部「はい」。</span></div>
-</div>
-<div class="box" style="margin-top:12px">💾 <b>体験版を遊んだ人へ</b>:体験版のパーティ+スタンバイのモンスターは<b>最大8枠</b>まで製品版へ引き継げます(Lサイズは2枠使用。ストーリー進行・アイテムは引き継げない)。体験版で育てた子がいるなら、最初の選択は「足りない役割」で選ぶのもアリ。</div>
-</div>
-
-<!-- ④ -->
-<div class="win" id="s4">
-<h2>④ 配合のしくみ</h2>
-<div class="mix">
- <span class="pill">親A(Lv10以上)</span><span class="op">＋</span><span class="pill">親B(Lv10以上)</span><span class="op">＝</span><span class="pill goal">子(Lv1から)</span>
-</div>
-<p class="note" style="text-align:center;margin-top:0">配合が使えるのは<b>カレキ地方の闘技場(Gクラス)優勝後</b>、モンスターじいさんの説明を聞いてから(1章クリアと書くサイトもあり)</p>
-
-<h3 style="font-size:16px;margin:14px 0 0">ランクの階段とプラス値の上限</h3>
-<div class="rank">
- <div style="height:52px">G<span>+3</span></div><div style="height:58px">F<span>+5</span></div><div style="height:66px">E<span>+10</span></div><div style="height:72px">D<span>+20</span></div><div style="height:86px">C<span>+35</span></div><div style="height:100px">B<span>+50</span></div><div style="height:116px">A<span>+70</span></div><div style="height:132px">S<span>+85</span></div><div style="height:150px">X<span>+100</span></div>
-</div>
-<p class="note" style="text-align:center;margin-top:0">左ほど弱く、右ほど強い。下の数字はそのランクの「プラス値」の上限</p>
-
-<div class="box">🔁 <b>「配合回数」ってどう考える?</b><br>
-DQM4には「○回までしか配合できない」という回数制限は、攻略サイトを見る限りありません。代わりに<b>配合を重ねるほど「プラス値(+○)」が育つ</b>しくみです。
-<ul>
- <li><b>親のレベル合計が高いほど</b>、子のプラス値が増える(合計Lv20、30…と10ごとに+が付く目安)</li>
- <li>親のプラス値は<b>高いほうだけ</b>引き継ぐ(足し算ではない)→ 片方の親にプラスを集めるのがコツ</li>
- <li>プラス値が高いと、<b>親より上のランク</b>の子が生まれることがある(例:キラーマシン同士で+20以上→キラーマシン2)</li>
+<!-- ================= 今夜やること ================= -->
+<section id="road">
+<div class="win">
+<h2>🏁 序盤ロードマップ(チェックできます)</h2>
+<p class="note" style="margin-top:0">チェックはこの端末に保存されます。上から順に進めればOK。攻略動画で何人もの投稿者が「最初にやるべき」と言っていたことを、進行順に並べました。</p>
+<div class="bar"><i id="pg"></i></div><p class="note" id="pgt" style="margin:0 0 6px;text-align:right">0 / 0</p>
+<ul class="chk" id="chk">
+ <li data-k="set"><input type="checkbox"><div><b>設定を変える</b><span class="d">カメラ距離「遠い」/戦闘速度「高速」/命令カーソル記憶ON/スカウト・配合時の名前入力スキップ/ダッシュ「切り替え」</span></div></li>
+ <li data-k="first"><input type="checkbox"><div><b>最初の仲間を決める</b><span class="d">フローラ→ドラゴンキッズ(全部いいえ)/ビアンカ→ベビーサタン(Q1いいえ・Q3はい)。詳しくは①</span></div></li>
+ <li data-k="tare"><input type="checkbox"><div><b>町・城のタル・ツボ・タンスを全部調べる</b><span class="d">小さなメダルが入っている。メダルおじさんで報酬をすぐ受け取る</span></div></li>
+ <li data-k="hana"><input type="checkbox"><div><b>カレキ地方の生命樹の花(15個)を咲かせる</b><span class="d">ジョウロ(ZL)で水やり。経験値・ゴールド・スカウト率などが永久にアップ(全75個で最大)</span></div></li>
+ <li data-k="ne"><input type="checkbox"><div><b>生命樹の根を見つけたら必ず水やり</b><span class="d">その場で全回復・配合・入れ替え・昼夜切替ができ、ルーラの行き先になる</span></div></li>
+ <li data-k="scout1"><input type="checkbox"><div><b>序盤の仲間をスカウト</b><span class="d">スライム(ホイミ役)/プテラノドン(L・全体ブレス)/ももんじゃ/がいこつ/ドラキー(夜)/おおにわとり。スタンバイも埋めて経験値を無駄にしない</span></div></li>
+ <li data-k="koga"><input type="checkbox"><div><b>荒れ地の洞くつ:コガラッサを倒す</b><span class="d">推奨Lv4。全体バギ→早めに回復して通常攻撃で押す</span></div></li>
+ <li data-k="don"><input type="checkbox"><div><b>沈黙のほこら:ドン・グオーンを倒す</b><span class="d">推奨Lv8(パーティ+スタンバイ8体ともLv8〜9)。共闘バトルなので<b>控えのスキルポイントも振り切る</b>。弱点は氷結。激怒の直前に回復→激怒後は防御</span></div></li>
+ <li data-k="g"><input type="checkbox"><div><b>闘技場Gクラス優勝 → 星降りのほこらのイベント → 配合解禁!</b><span class="d">推奨Lv10〜11。命令できないので作戦を事前に設定。<b>まずは配合解禁が最優先</b></span></div></li>
+ <li data-k="lv11"><input type="checkbox"><div><b>手持ちをLv11にしてから配合</b><span class="d">Lv11で追加のスキルポイントが入る。配合で「スキル3つ持ち」にするとLvアップ毎のSPが6→9に</span></div></li>
+ <li data-k="draky"><input type="checkbox"><div><b>闇の極意ドラキーを作る(序盤最強の1手)</b><span class="d">ドラキー2体をLv11 → それぞれ「闇の心」に50以上振る → ドラキー同士で配合。「闇の息」が消費MP11で3桁ダメージ。④参照</span></div></li>
+ <li data-k="tori"><input type="checkbox"><div><b>おおにわとりを4体集めて「スカウト用パーティ」に</b><span class="d">かしこさが高く、Lv1から特性「ロケットスタート」。強敵や他国マスターのスカウトにも</span></div></li>
+ <li data-k="quiz"><input type="checkbox"><div><b>カレキの城のスカウトQで5問クリア → 小さなメダル10枚</b><span class="d">13枚でメタルスライムと交換 → 2体ではぐれメタル → 2体でメタルキング(全モンスター最速)</span></div></li>
+ <li data-k="malta"><input type="checkbox"><div><b>マルタ地方へ(沈没船でLv20前後まで)</b><span class="d">ボス海賊バロウ推奨Lv19。とり巻きのがいこつを全体攻撃で先に。クリアでアクセ強化解放</span></div></li>
+ <li data-k="acc"><input type="checkbox"><div><b>アクセ強化で「経験値アップ」「ゴールドアップ」を付ける</b><span class="d">1体が付けていればパーティ全体に効く(重複はしない=大だけでOK)</span></div></li>
 </ul>
-このページの <span class="cnt">配合1回</span> マークは「最初のモンスターから何回の配合で作れるか」です。</div>
-
-<div class="box">📦 <b>配合で子に引き継ぐもの</b>
-<ul>
- <li><b>スキル</b>:1枠目=その種族の固有スキル/2枠目=親のスキル候補からランダム。<b>同じ種族どうし</b>の配合なら狙ったスキルを残しやすい</li>
- <li><b>スキルポイント</b>:親の未使用ポイントの<b>半分</b>を引き継ぐ。スキルは100ポイントで上位(極意)に進化</li>
- <li><b>能力</b>:Lv1時点の能力は親の能力合計の約1/4。祖父母と親の<b>系統</b>で能力上限が上がる「系統ボーナス」あり</li>
- <li><b>ランクの決まり方</b>:系統どうしの配合は<b>低いほうのランク</b>で子が決まる(例:Gスライム系×B獣系→Gランクの子)。<span style="color:var(--gold)">✨キラキラ表示=特殊配合</span>は上のランクが出ることも</li>
-</ul></div>
-<p class="note">効率の目安:野生の子はLv11前後で1回配合 → 生まれた子をLv14〜15まで育ててまた配合、を繰り返すとプラス値とスキルポイントが貯まりやすい(攻略サイトの紹介)。経験値はパーティ100%・控え50%・牧場25%。</p>
-</div>
-
-<!-- ⑤ -->
-<div class="win" id="s5">
-<h2>⑤ 最初のモンスターから作りやすいモンスター</h2>
-
-<div class="route"><h4>🐲 ドラゴンキッズ から</h4>
- <div class="mix"><span class="pill s">ドラゴンキッズ</span><span class="op">×</span><span class="pill">自然系(何でも)</span><span class="op">＝</span><span class="pill goal">スマイルリザード(F)</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">特性「れんぞく」で2回行動・火ブレイク。序盤アタッカーの定番。</p>
- <div class="mix"><span class="pill s">ドラゴンキッズ</span><span class="op">×</span><span class="pill">はねスライム</span><span class="op">＝</span><span class="pill goal">ドラゴスライム</span><span class="cnt">配合1回</span></div>
- <div class="mix"><span class="pill s">ドラゴンキッズ</span><span class="op">×</span><span class="pill">バブルスライム</span><span class="op">＝</span><span class="pill goal">マグマスライム(F)</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">マグマスライムは「火のコツ」持ち。バブルスライムは沈黙のほこら地下1階。</p>
-</div>
-
-<div class="route"><h4>😈 ベビーサタン から</h4>
- <div class="mix"><span class="pill s">ベビーサタン</span><span class="op">×</span><span class="pill">トロピカルスライム</span><span class="op">＝</span><span class="pill goal">デザートデーモン ✨</span><span class="cnt">配合1回</span></div>
- <div class="mix"><span class="pill s">ベビーサタン</span><span class="op">×</span><span class="pill">ナスビナーラ</span><span class="op">＝</span><span class="pill goal">デザートデーモン ✨</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">トロピカルスライムはマルタ地方・トコナッツ海岸でスカウトできる。</p>
- <div class="tree">
-  <div class="lv"><span class="pill goal">デザートデーモン</span><span class="op">×</span><span class="pill">ボボンガー(C)</span></div>
-  <div class="dn">▼</div>
-  <div class="lv"><span class="pill goal" style="border-color:var(--gold)">アークデーモン(B)</span><span class="cnt">配合2回</span></div>
-  <p class="note" style="text-align:center">ボボンガー=デンデン竜×ピエロスライム</p>
- </div>
-</div>
-
-<div class="route"><h4>🧀 フォンデュ から(悪魔系ルート)</h4>
- <div class="tree">
-  <div class="lv"><span class="pill">インプ</span><span class="op">×</span><span class="pill">獣系</span><span class="op">＝</span><span class="pill">グレムリン</span></div>
-  <div class="dn">▼</div>
-  <div class="lv"><span class="pill s">フォンデュ</span><span class="op">×</span><span class="pill">グレムリン</span><span class="op">＝</span><span class="pill goal">ベビーサタン</span><span class="cnt">配合1回</span></div>
-  <div class="dn">▼</div>
-  <div class="lv"><span class="pill">ベビーサタン</span><span class="op">×</span><span class="pill">トロピカルスライム</span><span class="op">＝</span><span class="pill goal">デザートデーモン</span><span class="cnt">配合2回</span></div>
- </div>
- <div class="mix"><span class="pill">スライムつむり</span><span class="op">×</span><span class="pill s">フォンデュ</span><span class="op">＝</span><span class="pill goal">スライムコロネ ✨</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">フォンデュがいると、デザートデーモンまでの7段階ルートが2段階に短縮。メタルハンター(キラーマシン系の起点)方面の配合にも使える。</p>
-</div>
-
-<div class="route"><h4>🌳 スライムツリー から</h4>
- <div class="mix"><span class="pill s">スライムツリー</span><span class="op">×</span><span class="pill">デビルパイン</span><span class="op">＝</span><span class="pill goal">トロピカルスライム</span><span class="cnt">配合1回</span></div>
- <div class="mix"><span class="pill s">スライムツリー</span><span class="op">×</span><span class="pill">自然系</span><span class="op">＝</span><span class="pill goal">たまねぎスライム ✨</span><span class="cnt">配合1回</span></div>
- <div class="mix"><span class="pill s">スライムツリー</span><span class="op">×</span><span class="pill">ナスビナーラ</span><span class="op">＝</span><span class="pill goal">マンドラ ✨</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">デビルパイン=モーモン×フロッガー。できたトロピカルスライムはデザートデーモンの素材に。</p>
-</div>
-
-<div class="route"><h4>🌸 はなまきドラゴ から(ドラゴン系として)</h4>
- <div class="mix"><span class="pill">バブルスライム</span><span class="op">×</span><span class="pill s">はなまきドラゴ</span><span class="op">＝</span><span class="pill goal">マグマスライム(F)</span><span class="cnt">配合1回</span></div>
-</div>
-
-<div class="route"><h4>🎩 ビッグハット から(魔獣系として)</h4>
- <div class="mix"><span class="pill">エンゼルスライム</span><span class="op">×</span><span class="pill s">ビッグハット</span><span class="op">＝</span><span class="pill goal">ユニコーン(D)</span><span class="cnt">配合2回</span></div>
- <p class="note" style="text-align:center">エンゼルスライム=アクアスライム×自然系(マルタ地方)。ユニコーンはマルタ地方で作れる。</p>
-</div>
-
-<div class="route"><h4>🕯 おばけキャンドル から(物質系として)</h4>
- <div class="mix"><span class="pill">カニおとこ</span><span class="op">×</span><span class="pill s">おばけキャンドル</span><span class="op">＝</span><span class="pill goal">ダンジョンえび(D)</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">カニおとこはマルタ地方・沈没船の最奥部。</p>
-</div>
-
-<div class="route"><h4>🍆 ナスビナーラ から</h4>
- <div class="mix"><span class="pill s">ナスビナーラ</span><span class="op">×</span><span class="pill">ベビーサタン</span><span class="op">＝</span><span class="pill goal">デザートデーモン ✨</span><span class="cnt">配合1回</span></div>
- <div class="mix"><span class="pill">スライムツリー</span><span class="op">×</span><span class="pill s">ナスビナーラ</span><span class="op">＝</span><span class="pill goal">マンドラ ✨</span><span class="cnt">配合1回</span></div>
- <p class="note" style="text-align:center">ベビーサタンは別に用意が必要(フォンデュ×グレムリン等)。</p>
-</div>
-<p class="note">※「系統名(自然系・獣系など)」と書いてあるところは、その系統なら何でもOKという意味。ランクが高すぎる素材を混ぜると結果が変わるので、配合画面の予想を必ず確認してください。</p>
-</div>
-
-<!-- ⑥ -->
-<div class="win" id="s6">
-<h2>⑥ 最初に捕まえておくと便利な野生モンスター</h2>
-<table>
- <tr><th>モンスター</th><th>場所</th><th>使い道</th></tr>
- <tr><td>スライム</td><td>カレキ平原/カラット荒野</td><td>回復役。ドラキーと配合→ホイミスライム</td></tr>
- <tr><td>ももんじゃ</td><td>カレキ平原/カラット荒野</td><td>連続攻撃の物理役</td></tr>
- <tr><td>おおにわとり</td><td>カレキ平原</td><td>序盤の物理アタッカー</td></tr>
- <tr><td>プテラノドン(L)</td><td>カラット荒野(昼)</td><td>全体攻撃役。ドラゴンキッズの代わりにもなる</td></tr>
- <tr><td>フェアリードラゴン</td><td>ジメジメ湿原</td><td>スマイルリザード・トルトリーナの素材</td></tr>
- <tr><td>インプ</td><td>沈黙のほこら</td><td>グレムリン→ベビーサタンの素材</td></tr>
- <tr><td>バブルスライム</td><td>沈黙のほこら地下1階</td><td>マグマスライムの素材</td></tr>
- <tr><td>ドラキー</td><td>カラット荒野/ジメジメ湿原(夜)</td><td>ホイミスライム・メタルハンターの素材</td></tr>
- <tr><td>トロピカルスライム</td><td>トコナッツ海岸(マルタ)</td><td>デザートデーモンの素材</td></tr>
-</table>
-<p class="note">スカウトのコツ:同じモンスターを何度も捕まえるとスカウト率が下がる(配合や逃がすと回復するらしい)。</p>
-</div>
-
-<!-- ⑦ -->
-<div class="win" id="s7">
-<h2>⑦ 先の目標(Sランクへの道しるべ)</h2>
-<div class="tree">
- <div class="lv"><span class="pill">メタルハンター</span><span class="op">×</span><span class="pill">キラーアーマー</span></div>
- <div class="dn">▼</div>
- <div class="lv"><span class="pill">キラーマシン(B)</span><span class="op">×</span><span class="pill">ヘルクラッシャー</span></div>
- <div class="dn">▼</div>
- <div class="lv"><span class="pill">キラーマシン2(A)</span><span class="op">×</span><span class="pill">バトルレックス</span></div>
- <div class="dn">▼</div>
- <div class="lv"><span class="pill goal" style="border-color:var(--gold)">キラーマジンガ(S)</span></div>
- <p class="note" style="text-align:center">1〜2回行動・ときどきバイキルト・いきなりマホカンタ。序盤から目指せるSランクの代表。<br>ほかに「りゅうおう×ダースドラゴン=竜王(S)」「はぐれメタル×はぐれメタル=メタルキング(B)」なども。</p>
-</div>
+<div class="tip">💡 <b>迷ったら</b>:「配合解禁を急ぐ → Lv11で配合して3スキル化 → 心スキルを極意に育てる」が今作の基本ループ。</div>
 </div>
 
 <div class="win">
-<h2>出典と注意</h2>
-<p class="note" style="margin:0">このページは2026年12月上旬時点の攻略サイトの情報をまとめた非公式メモです。サイト間で食い違う点(配合の解放条件・一部の出現場所やレシピ)があるため、最終的にはゲーム内の配合画面で確認してください。<br>
-参照:<a href="https://game8.jp/dqm4/832541">Game8 最初のモンスター</a>/<a href="https://appmedia.jp/dqm4/80379235">AppMedia 最初のモンスター</a>/<a href="https://rabbitlife1989.com/dqm4-starters">ラビットのゲームブログ</a>/<a href="https://gametamashii.com/dqm4-first-monster-questions/">GAME魂</a>/<a href="https://appmedia.jp/dqm4/80604445">AppMedia 序盤配合</a>/<a href="https://gamerch.com/monsters4/1038639">Gamerch 配合ルート</a>/<a href="https://ggene.site/dqm4/dqm4-early/">ggene 序盤攻略</a>/<a href="https://game8.jp/dqm4/836869">Game8 序盤おすすめ</a>/<a href="https://dqm4.gmnavi.jp/start/recommended-monsters/">DQM4攻略・配合大全</a>/<a href="https://gamewith.jp/monsters4/571021">GameWith プラス値</a>/<a href="https://game8.jp/dqm4/839138">Game8 体験版引き継ぎ</a>/<a href="https://gamewith.jp/monsters4/563442">GameWith 特殊配合一覧</a></p>
+<h2>🗺 全体の流れ(1枚で)</h2>
+<div class="flow">
+ <div class="node"><b>カレキ</b>闘技場G<br>配合解禁</div><div class="arrow">▶</div>
+ <div class="node"><b>マルタ</b>F・E<br>アクセ強化</div><div class="arrow">▶</div>
+ <div class="node"><b>タイボク</b>D<br>メタルスライム</div><div class="arrow">▶</div>
+ <div class="node"><b>ジュヒョウ</b>C<br>はぐれメタル</div><div class="arrow">▶</div>
+ <div class="node"><b>タイジュ</b>B<br>メタルキング</div><div class="arrow">▶</div>
+ <div class="node"><b>魔界</b>ラスボス<br>Lv70目安</div><div class="arrow">▶</div>
+ <div class="node"><b>クリア後</b>A・S<br>真MMへの道</div>
 </div>
-<div class="foot">非公式ファンメモ|ゲームの画像・ロゴは使用していません</div>
+<p class="note" style="text-align:center">各地方へはカレキの城「扉の間」の旅の扉から。地方クリア → カレキ王に報告 → 次の扉が開く</p>
 </div>
+</section>
+
+<!-- ================= はじめに ================= -->
+<section id="start">
+<div class="win">
+<h2>① 主人公と最初の仲間</h2>
+<table>
+<tr><th></th><th>👱‍♀️ ビアンカ</th><th>👩‍🦱 フローラ</th></tr>
+<tr><td>マスターのオーラ<br><span class="note">(戦闘中ときどき発動)</span></td><td>HP全回復・攻撃アップ・相手守備ダウンなど<b>攻め寄り</b></td><td>MP回復・仲間の復活・守備アップなど<b>守り寄り</b></td></tr>
+<tr><td>仲間にしやすい系統</td><td>ドラゴン・魔獣・ゾンビ系</td><td>スライム・自然・物質系</td></tr>
+<tr><td>おすすめの最初の仲間</td><td class="c"><b class="gold">ベビーサタン</b></td><td class="c"><b class="gold">ドラゴンキッズ</b></td></tr>
+</table>
+<p class="note">主人公は魔界のデモン・グオーンを倒すまで変更できない(その後は切り替え可能)。序盤はビアンカの方が楽という声も。最初の8体はどれも後で野生や配合で手に入るので、見た目で選んでもOK。</p>
+
+<div class="hero" style="margin-top:10px">
+ <div class="side b">
+  <h4>ビアンカの質問(Q2は結果に影響なし)</h4>
+  <ol style="margin:0 0 6px;padding-left:20px;font-size:13.5px"><li>音楽をたくさん聴くほう?</li><li>休みの日は遊ぶより眠りたい?</li><li>イタズラをしかけるのは好き?</li></ol>
+  <table><tr><th>Q1</th><th>Q3</th><th>仲間</th></tr>
+   <tr><td class="c y">はい</td><td class="c y">はい</td><td>おばけキャンドル(物質・火のコツ)</td></tr>
+   <tr><td class="c y">はい</td><td class="c n">いいえ</td><td>ナスビナーラ(自然・MP高)</td></tr>
+   <tr><td class="c n">いいえ</td><td class="c y">はい</td><td><b>ベビーサタン</b>(悪魔・ドルマ)★</td></tr>
+   <tr><td class="c n">いいえ</td><td class="c n">いいえ</td><td>はなまきドラゴ(ドラゴン・ギラ)</td></tr></table>
+ </div>
+ <div class="side f">
+  <h4>フローラの質問</h4>
+  <ol style="margin:0 0 6px;padding-left:20px;font-size:13.5px"><li>宿題はコツコツ片づける?</li><li>キレイな景色より美味しいごはんが好き?</li><li>おしゃれにはこだわりがある?</li></ol>
+  <table><tr><th>Q1</th><th>Q2</th><th>Q3</th><th>仲間</th></tr>
+   <tr><td class="c">どちらでも</td><td class="c y">はい</td><td class="c y">はい</td><td>フォンデュ(悪魔)</td></tr>
+   <tr><td class="c y">はい</td><td class="c">どちらでも</td><td class="c n">いいえ</td><td>スライムツリー(回復)</td></tr>
+   <tr><td class="c">どちらでも</td><td class="c n">いいえ</td><td class="c y">はい</td><td>ビッグハット(息吹)</td></tr>
+   <tr><td class="c n">いいえ</td><td class="c">どちらでも</td><td class="c n">いいえ</td><td><b>ドラゴンキッズ</b>★</td></tr></table>
+ </div>
+</div>
+<div class="box" style="margin-top:10px">
+<b>なぜこの2体?</b>
+<ul>
+<li><b>ドラゴンキッズ</b>:スキル「ドラゴンソウル」で火の息・つめたい息の<b>全体ブレス</b>を最初から使える。Lv20で特性追加、Lサイズで火ブレイク大 → 強敵じんめんじゅ(火に弱い)にも強い。<b>×自然系でスマイルリザード</b>(確定2回行動)の素材にも</li>
+<li><b>ベビーサタン</b>:かしこさが高く「ドルマ」が強い。配合で作ると長い手順が必要なので最初にもらうのが一番トク。<b>×トロピカルスライムでデザートデーモン</b>(爆発の心持ち)</li>
+</ul></div>
+<p class="note">最初の仲間から作れるモンスターは <a href="#mons">④おすすめ配合</a> の「最初の仲間ごとの最初の1回」に。</p>
+</div>
+
+<div class="win">
+<h2>⚙️ 最初にやる設定</h2>
+<table>
+<tr><th>項目</th><th>おすすめ</th><th>理由</th></tr>
+<tr><td>カメラ距離</td><td>遠い</td><td>敵シンボルや花を見つけやすい(Rスティック押し込みでも切替)</td></tr>
+<tr><td>戦闘速度</td><td>高速</td><td>周回の時短</td></tr>
+<tr><td>命令カーソル記憶</td><td>ON</td><td>毎ターン同じ操作が楽</td></tr>
+<tr><td>名前入力(スカウト・配合)</td><td>スキップ</td><td>あとで牧場で改名できる</td></tr>
+<tr><td>ダッシュ</td><td>切り替え</td><td>1回押すと走り続ける</td></tr>
+<tr><td>オートセーブ</td><td>普段ON/厳選するときだけOFF</td><td>セーブ枠は1つ。<span class="n">OFFのまま終了すると数時間分消える事故あり</span></td></tr>
+</table>
+<div class="tip">🎮 <b>作戦</b>:Yで全員一括変更、Xで「使う特技」を個別に設定できる(単体技を×、火の息を◎…など)。おまかせ戦闘をするなら必ず設定。</div>
+</div>
+</section>
+
+<!-- ================= ストーリー ================= -->
+<section id="chart">
+<div class="win">
+<h2>② ストーリーチャートとボス</h2>
+<p class="note" style="margin-top:0">推奨Lvは攻略サイトの目安。ストーリー分岐はなし。</p>
+
+<div class="ch"><div class="no"><big>1</big>カレキ</div><div class="bd"><h4>カレキ地方 <span class="note">約1時間/闘技場G</span></h4>
+<span class="boss">コガラッサ Lv4</span><span class="boss">ドン・グオーン Lv8(共闘)</span>
+<ul>
+<li>カラット荒野 → カレキの城(外に出るとルーラ習得)→ 西の<b>荒れ地の洞くつ</b>でコガラッサ(全体バギ。倒せなければLv5〜6に)</li>
+<li>北東の<b>沈黙のほこら</b>(カレキ平原→ジメジメ湿原、滝の奥)。★2か所のスイッチで道が開く</li>
+<li>ドン・グオーン:弱点<b>氷結</b>。パーティ+スタンバイの8体で戦う(Lは2枠)。スライムにホイミ(スラフォース10P)を覚えさせて回復役に。激怒までは攻め、直前に回復、激怒後は「ぼうぎょ」</li>
+<li>闘技場Gクラス(推奨Lv10〜11)優勝 → モンスターじいさん → <b>配合解禁</b></li>
+<li class="warn" style="list-style:none;margin-left:-20px">⚠️ 強敵(赤いオーラ)は序盤スルー:ギガントヒルズ(水が弱点)/グリズリー(氷結)/じんめんじゅ(火・HP600)</li>
+</ul></div></div>
+
+<div class="ch"><div class="no"><big>2</big>マルタ</div><div class="bd"><h4>マルタ地方 <span class="note">約2.5時間/闘技場F・E</span></h4>
+<span class="boss">海賊バロウ Lv19</span>
+<ul>
+<li>トコナッツ海岸 → うず潮で<b>うずしお海底</b> → <b>沈没船</b>(入口の生命樹を再生しておく)</li>
+<li>沈没船:上層の宝箱6個を<b>ヒント紙の順番</b>で開ける(間違えると宝箱モンスター戦)→ 鉄ごうしのカギ</li>
+<li>海賊バロウ:弱点<b>火・爆発</b>。2回行動・全体「海波斬」約45。とり巻きのがいこつ(攻撃ダウン技)を全体攻撃で先に倒す</li>
+<li>闘技場F(Lv13〜14・Sサイズ敵が多い→全体攻撃)→ E(Lv15〜16)。アクセ強化・スカウトパーク解放</li>
+<li>スカウト候補:トロピカルスライム/ランドセーラー(夜・爆発の心)/ホイミスライム/クロコマーチ(メタルキラー持ち)</li>
+</ul></div></div>
+
+<div class="ch"><div class="no"><big>3</big>タイボク</div><div class="bd"><h4>タイボク地方 <span class="note">約45分/闘技場D</span></h4>
+<span class="boss">暗黒武将カツナリ Lv27</span>
+<ul>
+<li>ヒガンノ竹林 → からくり庭園 → <b>からくり屋敷</b>(1階西の掛け軸部屋の隣の汚れた壁を押す)。地下「田」の部屋中央ボタンは罠</li>
+<li>カツナリ:弱点<b>火</b>。かぶとわり+<b>マホトーン</b> → 呪文だけのパーティは避ける。守備を上げ、スライムベホマズンで回復</li>
+<li>メタルスライムが出始める(1体約4,000Exp)。闘技場D(参加費2000G・3連勝)。Xランク配合はDクラスクリアが条件との情報</li>
+</ul></div></div>
+
+<div class="ch"><div class="no"><big>4</big>ジュヒョウ</div><div class="bd"><h4>ジュヒョウ地方 <span class="note">約40分/闘技場C</span></h4>
+<span class="boss">ギガテス Lv37</span><span class="boss">ゾルバルド Lv37(回復なし連戦)</span>
+<ul>
+<li>ガチゴチ氷河 → シバレル雪原 → ゴウセツ岳 → <b>わざわいの塔</b></li>
+<li>塔の色スイッチ順:1階 赤→黄→青→黄→白/2階 赤→青→赤→黄→赤→黄→白/3階 黄→赤→青→黄→青→赤→青→黄→赤→緑→白</li>
+<li>ギガテス:弱点<b>電撃</b>・痛恨対策でHP300以上。ゾルバルド:弱点<b>氷結</b>(電撃も?)・眠りと毒の対策、全体回復役必須。負けてもゾルバルドから再戦可</li>
+<li>はぐれメタル(約3.6万Exp)。闘技場Cクリアで性格の本が買えるように</li>
+</ul></div></div>
+
+<div class="ch"><div class="no"><big>5</big>タイジュ</div><div class="bd"><h4>タイジュ地方 <span class="note">約1.5時間/闘技場B</span></h4>
+<span class="boss">バエネー Lv39</span><span class="boss">グルゴーマ Lv55(連戦)</span>
+<ul>
+<li>リョクオー平野 → もぎもぎ台地 → <b>パインパレス</b>。バエネー:弱点<b>火・風</b>、とり巻きデビルパインを先に</li>
+<li>報告後<b>豊作の神殿</b>(ネクタリア湖)。地下1階の紫のかたまりにジョウロ、2階の台座5か所で果物の絵をそろえる</li>
+<li class="warn" style="list-style:none;margin-left:-20px">⚠️ グルゴーマ(弱点<b>光</b>)は<b>20ラウンド以内</b>に倒す必要あり → 凶座長グルゴーマ(電撃・光)と回復なし連戦。推奨Lvが一気に上がるので<b>ここでメタルキング狩り</b></li>
+<li>メタルキング出現(約41万Exp・1戦1〜4体)</li>
+</ul></div></div>
+
+<div class="ch"><div class="no"><big>6</big>魔界</div><div class="bd"><h4>魔界 <span class="note">約1.5時間</span></h4>
+<span class="boss">デモン・グオーン Lv60</span><span class="boss">守護信徒 Lv65</span><span class="boss">テペル Lv70</span>
+<ul>
+<li>デモン・グオーン(共闘・HP約18,500・弱点氷結):呪文にマホカンタ、回復しすぎると激怒が早まる。撃破で主人公切替が解放</li>
+<li>愁嘆の魔巣1〜15階:守護信徒5体(リューロ=火対策/ムーチス=マホトーン→物理/トノイト=マヒ/グルーシ=ザラキ/ルドラ=ルカナン→スクルト)</li>
+<li>ラスボス邪黒鳥テペル(弱点光)→ 真邪黒鳥テペル(水・電撃・光)。<b>いてつく息</b>でバフが消える → 回復役と補助役を分ける。第2形態は<b>みがわり無効</b> → スライムベホマズンでベホマズン連打。負けても第2形態から再挑戦可</li>
+<li class="tip" style="list-style:none;margin-left:-20px">💡 終盤ボスはほぼ属性攻撃 → <b>ミラクルバリア</b>で耐性を上げると難易度が激減。光属性がよく通り、爆発は通りにくい</li>
+</ul></div></div>
+
+<div class="ch"><div class="no"><big>7</big>クリア後</div><div class="bd"><h4>クリア後</h4>
+<ul><li>闘技場A・S/共闘A・S/<b>真モンスターマスターへの道</b>(全50試合・負けると1戦目から)/デボラが使えるように</li><li>愁嘆の魔巣の裏ボス周回で約60万G/周</li></ul></div></div>
+</div>
+
+<div class="win">
+<h2>🛡 攻略班のパーティ例</h2>
+<table>
+<tr><th>時期</th><th>パーティ</th></tr>
+<tr><td>カレキ</td><td>ベビーサタン/スライム/プテラノドン(+がいこつ・ももんじゃ)Lv4〜11。動画ではドラキー2体+プテラノドンで安定</td></tr>
+<tr><td>マルタ</td><td>闇の極意ドラキー/マグマスライム/スマイルリザード(L)/回復=ホイミスライム or ユニコーン</td></tr>
+<tr><td>タイボク〜ジュヒョウ</td><td>キラーマシン(物理)/コアトル or アークデーモン(爆発)/スライムベホマズン(回復)/メタルキング(みがわり)</td></tr>
+<tr><td>タイジュ〜魔界</td><td>キラーマシン2/キラーマジンガ/グラコス/鳳凰 or スライムベホマズン/ミラクルバリア・スクルト役/メタルキング控え</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ================= 配合のしくみ ================= -->
+<section id="haigou">
+<div class="win">
+<h2>③ 配合のしくみ(これだけ覚えればOK)</h2>
+<div class="mix"><span class="pill">親A Lv10+</span><span class="op">＋</span><span class="pill">親B Lv10+</span><span class="op">＝</span><span class="pill goal">子 Lv1</span></div>
+<p class="note" style="text-align:center;margin:0">配合場所:星降りのほこら+水をやった生命樹の根。ランクはG〜Xの9段階</p>
+
+<h3>📈 プラス値(配合を重ねるほど強くなる)</h3>
+<div class="box">子のプラス値 = <b class="gold">親の高いほうのプラス値</b> + <b class="gold">両親の合計Lvボーナス</b>
+<table style="margin-top:6px"><tr><th>両親の合計Lv</th><td class="c">20〜29</td><td class="c">30〜39</td><td class="c">…</td><td class="c">100〜109</td><td class="c">200</td></tr>
+<tr><th>ボーナス</th><td class="c">+1</td><td class="c">+2</td><td class="c">10ごとに+1</td><td class="c">+9</td><td class="c"><b>+20(最大)</b></td></tr></table>
+<ul>
+<li>例:親が+10と+3、合計Lv37 → 10+2 = <b>+12</b></li>
+<li>コツ:<b>合計Lvが30・40…を超えた直後</b>に配合するとムダがない。プラス値は片方の親に集める</li>
+<li>プラス値が高いと親より上のランクが出る(系統配合で F+2/E+6/D+11/C+21/B+36 以上)</li>
+</ul></div>
+<div class="rank">
+ <div style="height:52px">G<span>+3</span></div><div style="height:58px">F<span>+5</span></div><div style="height:66px">E<span>+10</span></div><div style="height:74px">D<span>+20</span></div><div style="height:86px">C<span>+35</span></div><div style="height:100px">B<span>+50</span></div><div style="height:116px">A<span>+70</span></div><div style="height:132px">S<span>+85</span></div><div style="height:150px">X<span>+100</span></div>
+</div>
+<p class="note" style="text-align:center;margin-top:0">ランクごとのプラス値の上限。上限に届くと「+」が虹色に</p>
+
+<h3>🎯 スキルとスキルポイント(SP)</h3>
+<div class="box"><ul>
+<li>Lvアップでもらえる SP = <b>所持スキル数 × 3</b>(野生は2スキル=6P → 配合で3スキルにすると9P)。SPが入るLv:3,6,9,11,14,18…</li>
+<li>配合すると子は<b>両親のSP合計(振った分+未使用)の半分</b>を持って生まれる。継承しなかったスキルに振った分も未使用で戻る → 配合前に無理に振らなくてOK</li>
+<li>スキルは振り直せない(配合が実質の振り直し)。スキルのたね=+3P/超スキルのたね=+10P</li>
+<li>同じ「〇の心」を<b>両親合計100P</b>で配合 → <b class="gold">〇の極意</b>に進化(火の極意=メラゾーマ・メラガイアー等)。「息吹」100 → ブレスマスター。能力アップは1→4の4段階</li>
+<li>極意2種を最大で配合 → SPスキル(例:闇爆発SP)</li>
+</ul></div>
+
+<h3>🔥 「コツ」と「ブレイク大」— 今作の火力の正体</h3>
+<div class="box"><ul>
+<li><b>〇のコツ</b>(特性):その属性の威力アップ+<b>消費MP半分</b>。→「〇の極意」をその属性のコツ持ちに持たせるのが基本形</li>
+<li><b>〇ブレイク大</b>:相手の属性耐性を<b>25</b>下げて攻撃(前作の50から弱体化)。無効(100)の相手にも75で通る。Lサイズで付く種族が多い</li>
+<li>前作との違い:AIが同じ特技を連続で使わなくなった → 特技1本で戦うタイプは弱体化。無属性の全体攻撃役が強め</li>
+</ul></div>
+<table><tr><th>属性</th><th>心を持つ序盤モンスター</th><th>コツ持ち(例)</th></tr>
+<tr><td>闇</td><td>ドラキー</td><td>ドラキー自身が素早く使いやすい</td></tr>
+<tr><td>火</td><td>ランタンこぞう/メラゴースト</td><td>マグマスライム/おばけキャンドル</td></tr>
+<tr><td>氷</td><td>タマゴロン/フロストギズモ</td><td>イエティ/ブリザード</td></tr>
+<tr><td>電撃</td><td>スライムタワー/デスパーク</td><td>スライム(電撃のコツ)</td></tr>
+<tr><td>風</td><td>ギズモ/かまいたち</td><td>—</td></tr>
+<tr><td>水</td><td>フロッガー/シーメーダ</td><td>アクアスライム</td></tr>
+<tr><td>地</td><td>マドハンド/ドロザラー</td><td>ドロザラー</td></tr>
+<tr><td>爆発</td><td>ランドセーラー/デザートデーモン</td><td>ランドセーラー/コアトル</td></tr>
+<tr><td>光</td><td>はなまきドラゴ/ガルーダ</td><td>—</td></tr>
+</table>
+
+<h3>🧬 系統ボーナス・性格・サイズ・特性(育成の仕上げ)</h3>
+<div class="box"><ul>
+<li><b>系統ボーナス</b>:両親(2点)と祖父母4体(1点)の系統で能力の<b>上限</b>が上がる。+100で最大約20%。祖父母4体を全部別系統にすると全能力+。序盤は効果が小さいので<b>最終育成向け</b></li>
+</ul>
+<table><tr><th>系統</th><th>上がる能力</th><th>系統</th><th>上がる能力</th></tr>
+<tr><td>スライム</td><td>HP・素早さ・賢さ</td><td>ドラゴン</td><td>HP・MP・攻撃</td></tr>
+<tr><td>自然</td><td>守備・素早さ・賢さ</td><td>魔獣</td><td>MP・守備・素早さ</td></tr>
+<tr><td>物質</td><td>攻撃・守備・賢さ</td><td>悪魔</td><td>MP・攻撃・守備</td></tr>
+<tr><td>ゾンビ</td><td>HP・MP・素早さ</td><td>???</td><td>HP・攻撃・賢さ</td></tr></table>
+<ul>
+<li><b>性格</b>:能力の上限と伸び方が変わる。物理=<b>ゆうかん</b>(攻撃+200)/呪文・回復=<b>れいせい</b>(賢さ+200)/速さ=<b>ちょとつもうしん</b>(素早さ+200)。<b>最後の配合直後のLv1で</b>性格の本を使う(上げてからだと反映されない)。配合では親の性格を約30%ずつ継ぐ(両親同じなら6〜7割)</li>
+<li><b>サイズ</b>:SとLの2種類。Lは編成2枠・HP/MP1.5倍・特性6個(行動回数系やブレイク大が付く)。Lサイズのたね/Sサイズのたねで変更</li>
+<li><b>特性</b>:Lv1・20・40で増える(Sは最大3つ)。<b>配合では引き継げない</b>(種族で決まる)。アクセサリー強化で追加できる</li>
+</ul></div>
+<div class="tip">💡 <b>スキルを選び間違えやすい</b>ので、大事な配合の前はオートセーブOFF→手動セーブ。配合画面で+ボタン=検索配合(「仲間にしたことがある=いいえ」で未入手だけ表示)</div>
+</div>
+</section>
+
+<!-- ================= おすすめ配合 ================= -->
+<section id="mons">
+<div class="win">
+<h2>④ 序盤〜中盤のおすすめモンスター</h2>
+<p class="note" style="margin-top:0">攻略動画30本で繰り返し推されていた順。時期は「作れるようになる目安」。</p>
+<div class="cards">
+ <div class="card best"><span class="tag">最初に作る</span><b class="t">ドラキー(闇の極意)</b>
+  <div class="mix"><span class="pill">ドラキー Lv11<br>闇の心50+</span><span class="op">×</span><span class="pill">ドラキー Lv11<br>闇の心50+</span><span class="op">＝</span><span class="pill goal">闇の極意ドラキー</span></div>
+  <p>「闇の息」=消費MP11で全体3桁ダメージ。素早く、中盤まで雑魚戦をほぼ1ターンで終わらせる。ドラキーは<b>夜</b>のカラット荒野・ジメジメ湿原。動画では「闇ガード持ち2体+MPアップ持ち2体」の4匹から作る例も。</p></div>
+
+ <div class="card best"><span class="tag">雑魚狩りエース</span><b class="t">スマイルリザード(L)</b>
+  <div class="mix"><span class="pill s">ドラゴンキッズ</span><span class="op">×</span><span class="pill">自然系</span></div>
+  <div class="mix"><span class="pill">フェアリードラゴン</span><span class="op">×</span><span class="pill">スキッパー</span></div>
+  <p>Lサイズで<b>確定2回行動</b>+火ブレイク大。「息吹」100でブレスマスターを継がせると最強クラスの雑魚狩り役。メタル狩りにも。</p></div>
+
+ <div class="card"><b class="t">マグマスライム</b><span class="rk">F</span>
+  <div class="mix"><span class="pill">バブルスライム</span><span class="op">×</span><span class="pill">メラゴースト or ドラゴン系</span></div>
+  <p>火のコツ持ち。<b>火の心50同士 → 火の極意</b>で早期にメラゾーマ・メラガイアー(人面樹に471ダメの例)。</p></div>
+
+ <div class="card"><b class="t">イエティ</b>
+  <div class="mix"><span class="pill">ももんじゃ</span><span class="op">×</span><span class="pill">モーモン(夜)</span></div>
+  <p>氷系。こごえる吹雪→絶対零度まで伸びる。簡単で強い。発展形に<b>ブリザード(D)</b>=フロストギズモ×ミニデーモン(氷結のコツ+ブレイク大)。</p></div>
+
+ <div class="card best"><span class="tag">最優先級</span><b class="t">メタルキング</b><span class="rk">B</span>
+  <div class="line"><span class="pill">メタルスライム</span><span class="ar">×2 ▶</span><span class="pill">はぐれメタル(C)</span><span class="ar">×2 ▶</span><span class="pill goal">メタルキング</span></div>
+  <p><b>全モンスター最速</b>・全属性耐性100。みがわりで呪文・ブレス主体の敵を完封。「破壊の瞳」を覚えさせればメタル狩り役。B・Cランクの配合素材としても量産できる。メタルスライムは<b>小さなメダル13枚</b>で交換(メダル50枚でメタルキング直接も)。</p></div>
+
+ <div class="card"><b class="t">おおにわとり ×4(スカウト用)</b>
+  <p>カレキ平原(荒れ地平原)でスカウト。かしこさが高く、Lv1から特性「ロケットスタート」。かしこさアップを付けて4体並べると強敵・他国マスターもスカウトしやすい。後半は<b>ゴールデンスライム×4</b>に交代。</p></div>
+</div>
+
+<h3>⚔️ 物理エースライン(序盤〜終盤)</h3>
+<div class="line"><span class="pill">メタルハンター</span><span class="ar">▶</span><span class="pill">プロトキラー(C)</span><span class="ar">×2 ▶</span><span class="pill">キラーマシン(B)</span><span class="ar">▶</span><span class="pill">キラーマシン2(A)</span><span class="ar">▶</span><span class="pill goal">キラーマジンガ(S)</span></div>
+<table>
+<tr><th>作るもの</th><th>レシピ</th></tr>
+<tr><td>メタルハンター</td><td>トルトリーナ × さまようよろい(メタルに通常ダメージ・序中盤のメタル狩り役)</td></tr>
+<tr><td>プロトキラー(C)</td><td>メタルハンター × よろいのきし/物質系 × 自然系</td></tr>
+<tr><td>キラーマシン(B)</td><td>プロトキラー × プロトキラー(最短)/メタルハンター × キラーアーマー</td></tr>
+<tr><td>キラーマシン2(A)</td><td>キラーマシン同士で<b>プラス値+20以上</b>/キラーマシン × ヘルクラッシャー。電撃ブレイク大・1〜2回行動</td></tr>
+<tr><td>キラーマジンガ(S)</td><td>キラーマシン2 × バトルレックス。1〜2回行動・ときどきバイキルト・いきなりマホカンタ</td></tr>
+</table>
+<p class="note">キラーマシン(物質B)は他の系統と混ぜると別系統のBランクが作れる → 量産できると中盤の配合が一気に楽。キラーマジンガ × サージタウス = ケイロン(X)。</p>
+
+<h3>💚 回復ライン</h3>
+<div class="line"><span class="pill">ホイミスライム</span><span class="ar">▶</span><span class="pill">ユニコーン(D)</span><span class="ar">▶</span><span class="pill">ベホマスライム(C)</span><span class="ar">▶</span><span class="pill goal">スライムベホマズン(B)</span><span class="ar">▶</span><span class="pill">鳳凰(A)</span></div>
+<table>
+<tr><td>ホイミスライム</td><td>スライム × ドラキー(サイトにより スライム × メーダ)/マルタで野生も</td></tr>
+<tr><td>ユニコーン(D)</td><td>エンゼルスライム × 魔獣系/アルミラージ × ピクシードラゴン</td></tr>
+<tr><td>ベホマスライム(C)</td><td>しびれくらげ × ユニコーン/スライム系 × 自然系</td></tr>
+<tr><td>スライムベホマズン(B)</td><td>ベホマスライム × キングスライム/スライム系 × 魔獣系。<b>生まれた瞬間からベホマズン</b>。ラスボス第2形態対策にも</td></tr>
+<tr><td>キングスライム(D)</td><td>もりもりスライム × もりもりスライム</td></tr>
+</table>
+
+<h3>💥 中盤から活躍(マルタ後〜)</h3>
+<table>
+<tr><th>モンスター</th><th>レシピ</th><th>ポイント</th></tr>
+<tr><td>コアトル(C)</td><td>ウィングスネーク × サイレス/ドラゴン系 × ゾンビ系</td><td>爆発のコツ+爆発ブレイク大、Lで2〜3回行動。クリアまで使える</td></tr>
+<tr><td>デザートデーモン</td><td>ベビーサタン × トロピカルスライム</td><td>爆発の心。× ボボンガー = アークデーモン(B)</td></tr>
+<tr><td>ランドセーラー</td><td>マルタの夜にスカウト/インプ × ランタンこぞう</td><td>爆発の心+コツ、Lで爆発ブレイク大</td></tr>
+<tr><td>ブラックベジター(C)</td><td>ズッキーニャ × タタリ御前/自然系 × 悪魔系</td><td>呪文火力。中盤のスカウト役(インテラ)にも</td></tr>
+<tr><td>ハーデスナイト(B)</td><td>ドラゴンライダー × リビングデッド/ドラゴン系 × ゾンビ系</td><td>闇ブレイク大・全体物理「暗黒斬」</td></tr>
+<tr><td>グラコス(A)</td><td>特殊配合</td><td>1〜2回行動・水ブレイク大。終盤ボスに水が刺さる</td></tr>
+<tr><td>ベリアル(A)</td><td>アークデーモン × バッファロン</td><td>爆発呪文・回復のコツ</td></tr>
+</table>
+
+<h3>🐣 最初の仲間ごとの「最初の1回」</h3>
+<table>
+<tr><th>最初の仲間</th><th>配合1回で作れるもの</th></tr>
+<tr><td>ドラゴンキッズ</td><td>×自然系=スマイルリザード/×はねスライム=ドラゴスライム/×バブルスライム=マグマスライム</td></tr>
+<tr><td>ベビーサタン</td><td>×トロピカルスライム or ナスビナーラ=デザートデーモン</td></tr>
+<tr><td>フォンデュ</td><td>×グレムリン=ベビーサタン/×スライムつむり=スライムコロネ</td></tr>
+<tr><td>スライムツリー</td><td>×デビルパイン=トロピカルスライム/×自然系=たまねぎスライム/×ナスビナーラ=マンドラ</td></tr>
+<tr><td>はなまきドラゴ</td><td>×バブルスライム=マグマスライム(光の心持ち)</td></tr>
+<tr><td>ビッグハット</td><td>エンゼルスライム×魔獣系=ユニコーン(D)</td></tr>
+<tr><td>おばけキャンドル</td><td>カニおとこ×物質系=ダンジョンえび(D)</td></tr>
+<tr><td>ナスビナーラ</td><td>×ベビーサタン=デザートデーモン/×スライムツリー=マンドラ</td></tr>
+</table>
+<p class="note">「〇〇系」はその系統なら何でもOK。ランク違いの素材を混ぜると結果が変わるので配合画面の予想で確認。サイト間でレシピが食い違うものもあります。</p>
+
+<h3>🏆 クリア後の目標</h3>
+<ul>
+<li><b>ゴールデンスライム×4</b>:賢さが全モンスター1位(理論値2018、冠強化で2118)。最強のスカウト用パーティ</li>
+<li><b>Xランク</b>:ケイロン → 神様系 → 竜神王の順が作りやすいとの声。DLC「もぐダンジョン」があると素材集めが段違い</li>
+<li>最終目標の例:ダークドレアム(+100)</li>
+</ul>
+</div>
+</section>
+
+<!-- ================= レベル上げ ================= -->
+<section id="lv">
+<div class="win">
+<h2>⑤ レベル上げ・メダル・金策</h2>
+<h3>📊 経験値の基本</h3>
+<table>
+<tr><th>パーティ</th><th>スタンバイ</th><th>預かり所(牧場)</th></tr>
+<tr><td class="c">100%</td><td class="c">50%</td><td class="c">25%</td></tr></table>
+<ul>
+<li>倍率は掛け算:<b>生命樹の花</b>(全75個でパーティ1.2倍・スタンバイ/預かり所2倍)× <b>経験値アップのアクセ</b>(小1.1/中1.3/大1.5、1体が付ければ全体)× <b>元気玉</b>(1.5倍10戦)/<b>超元気玉</b>(2倍25戦)</li>
+<li>預かり所の子も育つ → スカウトした子は適当に配合して3スキル化しておくとSPが貯まる</li>
+</ul>
+
+<h3>🗺 時期別のおすすめ狩り場</h3>
+<table>
+<tr><th>時期</th><th>場所</th><th>目安</th></tr>
+<tr><td>カレキ</td><td>沈黙のほこら</td><td>1体50〜70Exp</td></tr>
+<tr><td>マルタ</td><td>沈没船(生命樹で回復しながら)</td><td>1体200〜250Exp・Lv20くらいまで</td></tr>
+<tr><td>タイボク</td><td><b>メタルスライム</b>:ヒガンノ竹林・荒れたあぜ道・屋敷への裏道</td><td>約4,000Exp</td></tr>
+<tr><td>ジュヒョウ</td><td><b>はぐれメタル</b>:青き花道・吹雪の山腹(シバレル雪原・ゴウセツ岳)</td><td>約3.6万Exp</td></tr>
+<tr><td>タイジュ〜</td><td><b>メタルキング</b>:果汁の滝のほとり・毒リンゴの森・ネクタリア湖周辺</td><td>約41万Exp・1戦1〜4体</td></tr>
+</table>
+<div class="box"><b>メタル狩りのコツ</b><ul>
+<li><b>後ろからぶつかる</b>と逃げにくい(驚き戸惑って動かないことがある)</li>
+<li>いなければ<b>別の地方にルーラして戻る</b>と再抽選。メタルキングは目の前で手動セーブ→3〜4体出るまでリセットも</li>
+<li>狩り役:序盤=スマイルリザードL(ブレイク大)・メタルハンター/中盤=はぐれメタル(爆発ブレイク大+イオグランデ)/最終形=<b>メタルキングに「破壊の瞳」</b>(冷たいまなざし系スキル。メルトアから作るのが簡単)+素早さアップ3・4。素早さ1050〜1150が目安</li>
+<li>全部そろえると<b>約5分でLv100</b>(1戦最大約490万Exp)</li>
+</ul></div>
+
+<h3>🪙 小さなメダル</h3>
+<table>
+<tr><th>枚数</th><th>交換品</th><th>枚数</th><th>交換品</th></tr>
+<tr><td class="c">5</td><td>世界樹の葉</td><td class="c">25</td><td><b>はぐれメタル</b></td></tr>
+<tr><td class="c">10</td><td>いのち・ふしぎの指輪</td><td class="c">50</td><td><b>メタルキング</b></td></tr>
+<tr><td class="c"><b>13</b></td><td><b>メタルスライム</b></td><td class="c">60</td><td>ゴールドカード(買い物20%引)</td></tr>
+<tr><td class="c">16</td><td>元気玉</td><td class="c">70</td><td>万能クラウン</td></tr>
+</table>
+<ul>
+<li>入手:タル・ツボ・タンス/<b>スカウトQ 5問目で10枚</b>/共闘バトル報酬/ひとくいばこ・あくまのつぼ・ミミック(地方を移動すると宝箱・ツボが復活)</li>
+<li>周回ルート例:タイボクの<b>からくり屋敷</b>最奥 ⇄ タイジュの<b>果樹園のほとり</b>(ミミック)を往復/パインパレス最奥(1時間で約24枚)</li>
+</ul>
+
+<h3>💰 金策</h3>
+<ul>
+<li>基本ほぼ不要(メタル狩りで1回1万G前後入る)。エサは「魔物のエサ」100Gで十分</li>
+<li>お金が足りないとき:<b>サイズのたねを売る(800G)</b>/ふくぶくろ狩り(ゴウセツ岳 約5,000G・もぎもぎ台地 約7,500G)</li>
+<li>他国マスター「あらくれ」:所持金の<b>下2桁がゾロ目</b>のとき出現、勝てば所持金2倍(負けると半分。事前にセーブ)</li>
+<li>クリア後:愁嘆の魔巣の裏ボス周回で約60万G/周</li>
+</ul>
+
+<h3>🔁 毎日やること</h3>
+<ul><li>オンラインの他国マスター(1日1回・報酬ルーレット)/通信ショップ(日替わり)/他国マスター(ルーラ地点にランダム出現・倒すと数千〜数万Exp。<b>勝っても負けても消える</b>のでセーブしてから)</li></ul>
+
+<h3>🌱 種あつめ(まとめてお別れ)</h3>
+<p>預かり所でXボタン「まとめてお別れ」→ ステータスのたね・スキルのたね・サイズのたねがもらえる。<b>Lv11にしてからお別れ</b>すると報酬が良い。お別れした子は戻らないので注意。</p>
+</div>
+</section>
+
+<!-- ================= 注意 ================= -->
+<section id="care">
+<div class="win">
+<h2>⑥ 取り返しのつかない要素・注意</h2>
+<div class="warn"><ol>
+<li><b>セーブ枠は1つ</b>。オートセーブONだと戦闘後・移動で上書き → 配合やお見合いの失敗も戻せない</li>
+<li><b>スキルポイントは振り直せない</b>(配合で引き継げば実質やり直し)</li>
+<li><b>配合の親・お別れしたモンスターは戻らない</b>(DLCもぐダンジョンで再入手は可)</li>
+<li><b>お見合いは同じ相手と1回だけ</b></li>
+<li>ストーリーのイベントは見返せない/クリアした闘技場クラスは再挑戦できない</li>
+<li>他国マスターは勝っても負けても消える</li>
+<li><b>オートセーブをOFFにしたまま終了すると消える</b>(6時間分失った例)。厳選が終わったら必ずONに戻す</li>
+</ol></div>
+<div class="box">💾 <b>体験版の引き継ぎ</b>:パーティ+スタンバイの最大8枠(Lは2枠)。ただし製品版では<b>Lv1・スキル/プラス値/家系図はリセット</b>、残るのは性格とサイズだけ。受け取りはカレキの城の牧場。ストーリー・アイテム・ゴールドは引き継げない。</div>
+</div>
+<div class="win">
+<h2>🛒 DLCの評価(攻略動画の声)</h2>
+<table>
+<tr><th>DLC</th><th>評価</th><th>中身</th></tr>
+<tr><td>真・追憶のもぐダンジョン(1,320円)</td><td class="c">★★★</td><td>一度仲間にしたモンスターだけが出るダンジョン。素材の量産・Xランク作りに「必須級」</td></tr>
+<tr><td>メタル変化リング(1,320円)</td><td class="c">★★☆</td><td>マルタクリア後。周りの敵がメタル系に(約3分・プレイ時間30分に1回・ルーラで解除)。無くても後半は同じくらいの効率で稼げる</td></tr>
+<tr><td>モンスター探検隊</td><td class="c">★★☆</td><td>素材集め。対戦をやるなら必須級との声</td></tr>
+<tr><td>スカウトパークVIPカード(880円)</td><td class="c">★☆☆</td><td>スカウトパークの枠増・時短</td></tr>
+</table>
+<p class="note">無くてもクリア・育成は可能。迷ったら「もぐダンジョン」だけ、が多数派。</p>
+</div>
+</section>
+
+<!-- ================= 参考 ================= -->
+<section id="src">
+<div class="win">
+<h2>📺 参考にした攻略動画(再生数順)</h2>
+<div class="vid" id="vids"></div>
+</div>
+<div class="win">
+<h2>🌐 参考にした攻略サイト</h2>
+<p class="note" style="margin:0">Game8(<a href="https://game8.jp/dqm4/830070">進行チャート</a>・<a href="https://game8.jp/dqm4/830817">取り返し</a>・<a href="https://game8.jp/dqm4/852783">系統ボーナス</a>・<a href="https://game8.jp/dqm4/852523">極意</a>・<a href="https://game8.jp/dqm4/833111">メダル</a>・<a href="https://game8.jp/dqm4/839023">レベル上げ</a>・<a href="https://game8.jp/dqm4/832558">金策</a>)/GameWith(<a href="https://gamewith.jp/monsters4/563493">ストーリー</a>・<a href="https://gamewith.jp/monsters4/571021">プラス値</a>・<a href="https://gamewith.jp/monsters4/576148">序盤おすすめ</a>・<a href="https://gamewith.jp/monsters4/563454">取り返し</a>)/AppMedia(<a href="https://appmedia.jp/dqm4/80604445">序盤配合</a>・<a href="https://appmedia.jp/dqm4/80379235">最初のモンスター</a>)/<a href="https://gamerch.com/monsters4/1038639">Gamerch</a>/<a href="https://ggene.site/dqm4/dqm4-early/">ggene</a></p>
+<p class="note">発売直後(2026年12月上旬)の情報なので、サイト・動画の間で数字や場所が食い違う点があります。ゲーム内の表示を優先してください。非公式のファンメモで、ゲームの画像・ロゴは使っていません。</p>
+</div>
+</section>
+
+<div class="foot">DQM4 攻略ノート(非公式)</div>
+</div>
+<script>
+const VIDS=[["JQMhMTIQtFY", "【ドラクエモンスターズ4】前作と何が違う？知らないと後悔する13のこと", "クロヘイの神ゲー情報局", 413960], ["gNAgNen-wqM", "【DQM4攻略】最初に見て！序盤に絶対やるべき15選/配合/レベル上げ/スキルポイント稼ぎ/スカウト【ドラクエモンスターズ4】", "ワイトのゲーム攻略所", 313944], ["Be659S2gIwo", "【DQM4攻略】後回し厳禁！先にやると効率爆上がり16選/メタル狩り/金策/ちいさなメダル稼ぎ/キラーマシン2【ドラクエモンスターズ4】", "ワイトのゲーム攻略所", 272383], ["DvWW9nsvWkE", "【DQM4攻略】ヌルゲー注意！序盤から作れる最強モンスター15選/キラーマシン/ドラキー/スマイルリザード【ドラクエモンスターズ4】", "ワイトのゲーム攻略所", 267480], ["SV3SQ4zu0ng", "【DQM4】体験版をやり込んでわかった重要知識や仕様まとめ！【ドラクエモンスターズ4】", "ジョンソン【じゃがクエ】", 151720], ["9R8NiwBy66I", "【DQM4】序盤で簡単に作れて中盤も無双！あまりに強すぎる最優先モンスター９選！！！3桁ぶっ壊れドラキー、メタスラリング無しOKメタルキング、キラーマシン軍団で即Sランク！【ドラクエモンスターズ4】", "京都のケン【VRとゲームのチャンネル】", 150459], ["hgjELEwfp3w", "【DQM4】序盤絶対作るべきモンスター！A〜Eランク配合素材おすすめ作成&有料DLCがぶっ壊れすぎ…", "ジョーカーのゲーム攻略チャンネル", 119283], ["N-NVg-Hjk6k", "【DQM4】知らないと差がつく序盤・中盤に絶対やるべきこと8選【ドラクエモンスターズ4攻略】", "ジョンソン【じゃがクエ】", 103443], ["2yEhLdE9DJ4", "【DQM4攻略】マルタ後必見！中盤で作るべき最強モンスター16選/キラーマジンガ/ブラックベジター/コアトルなど【ドラクエモンスターズ4】", "ワイトのゲーム攻略所", 80926], ["8RfHXEDXBcw", "【DQM4】5分でレベル100 メタルキング狩り 最高効率経験値稼ぎ 解説【ドラクエモンスターズ4】", "ホスター/Hoster", 76884], ["TzaKe5jF0BI", "【DQM4】序盤から簡単に作れるスカウト艦隊！強敵や他国マスターも狙える！【ドラクエモンスターズ4】", "ジョンソン【じゃがクエ】", 74023], ["vUXtl8yjn_s", "【DQM4】被害者続出！体験版のプレイで注意すべきことまとめ！知らないと取り返しがつかないかも！？【ドラクエモンスターズ4】", "ジョンソン【じゃがクエ】", 70963], ["qjXe8OcvcJ4", "【DQM4】序盤最速攻略法を徹底解説！短時間で最上位呪文も習得可能！【ドラクエモンスターズ4】", "ジョンソン【じゃがクエ】", 67312], ["NyRwuCaOpV8", "【DQM4】知らないとやばい!?ステータスを上昇させる配合必須知識全解説‼【ドラクエモンスターズ4】【Switch2/PS5 / XBOX /PC】", "たなか", 64111], ["2GHe6VinfbE", "【DQM4】序盤簡単攻略&配合おすすめモンスターや進め方！", "ジョーカーのゲーム攻略チャンネル", 55023], ["ChYGQ8Srhr0", "【DQM4】取り返しがつかない要素も！序盤に絶対やるべき重要事項9選【ドラクエモンスターズ4】", "うまさん_うまぱらゲーム", 49398], ["Bf5CYcY8Zms", "【DQM4】知らないと損！序盤からDLC無し魔王入手&Sランク量産術など便利技まとめ！", "ジョーカーのゲーム攻略チャンネル", 48483], ["tS1yiCoBJmo", "【DQM4】総合ステータス1位 ゴールデンスライム 簡単配合方法 序盤で可【ドラクエモンスターズ4】", "ホスター/Hoster", 44688], ["M0Px_-8FRUc", "【DQM4】絶対作って！今作も最強のスカウト専用PT「ゴルスラ艦隊」が必須すぎる件【ドラゴンクエストモンスターズ４ 枯れ木の国のビアンカ・フローラ】", "式ゲームch ", 43736], ["uIcPzFKDpaE", "【DQM4】序盤・中盤で簡単に作れる最強\"Xランク\"モンスター3選！最高ランクモンスターを作りたい方は必見です！【ドラゴンクエストモンスターズ4】【※ネタバレ注意】", "どくきの", 42632], ["8QOJ04K3ZcE", "【DQM4】DLC不要で爆速カンスト！序盤・中盤・後半の最速レベル上げスポット3選【ドラクエモンスターズ4】", "うまさん_うまぱらゲーム", 40138], ["l8a9ND3VsqM", "【DQM4】モグダン無し！絶対に損しない序盤おすすめモンスター&配合ルート", "ジョーカーのゲーム攻略チャンネル", 39643], ["mff0LJMcuIY", "【DQM4】ランクマッチ用最強モンスターの育成法！！！最強効率で強いモンスターを育成する手順を解説！！！【ドラクエモンスターズ4】", "いたとはチャンネル", 33673], ["8je_pEVDFk4", "DQM4 賢さ2000↑究極ゴルスラ誕生！スカウト用・ボス戦用など汎用型！スキル内容や配合方法を解説！ドラクエモンスターズ4 ビアフロ 攻略【メイルス】", "メイルス【Mayls】", 26606], ["0w9ufL_KTa4", "【DQM4】※ぬるゲー注意※ Xランクもスカウトし放題になる最強「スカウト艦隊」序盤〜クリア後までの作り方完全版【ドラクエモンスターズ4】", "廃人ゲーマー攻略部", 25558], ["jA63aJvLHd4", "【DQM4】序盤のぶっ壊れ最強スキルまとめ【ゆっくり解説】", "レトロRPGまとめ", 25528], ["cucp8WJurHI", "【DQM4】旅パはこれで決まり！簡単に作れる最強おすすめモンスター徹底解説！【ドラクエモンスターズ4攻略】", "ジョンソン【じゃがクエ】", 24188], ["Si5hhBRuqhU", "DQM4 メタキン出現場所！最大経験値480万の究極レベル上げ！おススメモンスターはコレ！メタル変化リング無い方向けもあり！ドラクエモンスターズ4 ビアフロ 攻略【メイルス】", "メイルス【Mayls】", 23958], ["ZmNWjsOELVc", "【DQM4】対戦用のモンスター最強効率育成方法10選！！！性格補正やプラス値による仕様、5分で100になるレベリング方法まとめ！！！【ドラクエモンスターズ4】", "いたとはチャンネル", 20531], ["g-AZVNddJnk", "【DQM4】序盤に仲間にできる158種モンスター全まとめ【ゆっくり解説】", "レトロRPGまとめ", 17677]];
+document.getElementById('vids').innerHTML=VIDS.map(v=>`<a href="https://youtu.be/${v[0]}" target="_blank" rel="noopener">${v[1]}<span>${v[2]}・${(v[3]/10000).toFixed(1)}万回</span></a>`).join('');
+const secs=[...document.querySelectorAll('section')];
+function go(id){if(!document.getElementById(id))id='road';secs.forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));const n=document.querySelector('nav a.on');if(n)n.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1)||'road');
+const KEY='dqm4chk';let st=JSON.parse(localStorage.getItem(KEY)||'{}');
+const items=[...document.querySelectorAll('#chk li')];
+function render(){let d=0;items.forEach(li=>{const on=!!st[li.dataset.k];li.classList.toggle('done',on);li.querySelector('input').checked=on;if(on)d++});document.getElementById('pg').style.width=(d/items.length*100)+'%';document.getElementById('pgt').textContent=d+' / '+items.length+' 完了'}
+items.forEach(li=>li.addEventListener('click',e=>{st[li.dataset.k]=!st[li.dataset.k];localStorage.setItem(KEY,JSON.stringify(st));render();}));
+render();
+</script>
 </body>
 </html>
