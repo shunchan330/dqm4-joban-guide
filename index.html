@@ -83,6 +83,30 @@ a{color:var(--blue)}
 .side h4{margin:0 0 6px}
 .foot{font-size:12px;color:var(--mute);text-align:center;margin-top:30px}
 .upd{font-size:12px;text-align:center;color:var(--green)}
+/* 配合検索 */
+#hgq{width:100%;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid var(--gold);background:#161b3e;color:#fff;margin:4px 0}
+#hgsug{margin:4px 0 6px}
+#hgprog{font-size:14px;padding:3px 6px;border-radius:8px;background:#161b3e;color:#fff;border:1px solid #4a5290}
+.hgl{display:flex;flex-wrap:wrap;gap:6px 10px}
+.hgl>div{font-size:13.5px}
+.hgc{display:inline-block;cursor:pointer;text-decoration:none;color:#fff;background:#26306e;border:2px solid #6670c0;border-radius:16px;padding:2px 9px;font-size:13.5px;margin:1px 0}
+.hgc .rk{font-style:normal;margin-left:4px}
+.hgc.rec{border-color:var(--blue)}.hgc.star{border-color:var(--gold);background:#4a3a08}.hgc.own{box-shadow:0 0 0 2px var(--green)}
+.hgc.fam{background:#2a2a3a;border-style:dashed;border-color:#888;cursor:default}.hgc.fam.hgsk{cursor:pointer}
+.hgc.x{opacity:.6}
+.hgd{margin-top:10px}
+.hgh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hgh b{font-size:22px;color:var(--gold)}
+.hgown{margin-left:auto;background:#1f2658;color:#fff;border:1px solid #4a5290;border-radius:14px;padding:4px 12px;font-size:13px;cursor:pointer}.hgown.on{background:#13321f;border-color:var(--green)}
+.hgt{font-size:11px;border-radius:8px;padding:0 6px;color:#000;font-weight:bold}.hgt.sc{background:var(--green)}.hgt.kt{background:var(--blue)}.hgt.own{background:var(--gold)}
+.hgtree,.hgtree ul{list-style:none;padding-left:14px;margin:4px 0;border-left:2px dotted #4a5290}
+.hgtree{padding-left:6px;border:0}
+.hgtree summary{cursor:pointer}
+.hgsp{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.hgsp span{font-size:12.5px;background:#202760;border-radius:6px;padding:1px 7px}.hgsp i{font-style:normal;color:var(--gold);margin-right:4px}
+.hgsk{font-size:12px;margin-left:6px;cursor:pointer}
+.hgph{display:flex;gap:6px;margin:6px 0 10px}.hgph button{flex:1;background:#1f2658;color:#fff;border:1px solid #4a5290;border-radius:10px;padding:6px 2px;font-size:14px;cursor:pointer;line-height:1.3}.hgph button.on{background:var(--gold);color:#000;font-weight:bold}
+.hgcard{cursor:pointer}
+.hgx{color:var(--red);cursor:pointer;margin-left:2px}
+.kei.k1{background:#7cc4ff}.kei.k2{background:#ff9a6b}.kei.k3{background:#7de39a}.kei.k4{background:#e8c27a}.kei.k5{background:#c0c4d8}.kei.k6{background:#d99bff}.kei.k7{background:#a3b18a}.kei.k8{background:#fff}
 </style>
 </head>
 <body>
@@ -90,13 +114,14 @@ a{color:var(--blue)}
 <header>
 <h1>🐉 DQM4 攻略ノート</h1>
 <p>ドラゴンクエストモンスターズ4 枯れ木の国のビアンカ・フローラ|攻略動画30本+攻略サイトの情報を1ページに図解</p>
-<p class="upd">最終更新 2026-12-07|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
+<p class="upd">最終更新 2026-12-09(🔍配合検索を追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
 </header>
 <nav id="nav">
  <a href="#road">🏁 今夜やること</a>
  <a href="#start">① はじめに</a>
  <a href="#chart">② ストーリー</a>
  <a href="#haigou">③ 配合のしくみ</a>
+ <a href="#search">🔍 配合検索</a>
  <a href="#mons">④ おすすめ配合</a>
  <a href="#lv">⑤ レベル上げ・メダル・金策</a>
  <a href="#care">⑥ 注意・DLC</a>
@@ -538,6 +563,39 @@ a{color:var(--blue)}
 </div>
 </section>
 
+<!-- ================= 配合検索 ================= -->
+<section id="search">
+<div class="win">
+<h2>🔍 配合検索</h2>
+<p class="note" style="margin-top:0">モンスター名・スキル名・特技名で検索(ひらがなでもOK)。全579体の入手場所・配合・スキル・特性・進化先と、<b>持っていないときの最短ルート</b>(どこで何を捕まえて何回配合するか)が出ます。</p>
+<input id="hgq" type="search" placeholder="例:キラーマシン/メタルキング/闇の心/はかいのひとみ" autocomplete="off">
+<label class="note">今どこまで進んだ? <select id="hgprog"><option value="1">カレキ地方</option><option value="2">マルタ地方</option><option value="3">タイボク地方</option><option value="4">ジュヒョウ地方</option><option value="5">タイジュ地方</option><option value="6">魔界</option><option value="7">クリア後(全部)</option></select></label>
+<div id="hgsug"></div>
+<div id="hgout"></div>
+</div>
+<div class="win">
+<h2>⭐ 時期別のおすすめ</h2>
+<p class="note" style="margin-top:0">攻略動画30本+攻略サイトで繰り返し推されていたモンスター。タップで詳細(作り方・継承するスキル)。</p>
+<div id="hgph" class="hgph"><button data-ph="1">序盤<br><small>カレキ〜マルタ</small></button><button data-ph="2">中盤<br><small>タイボク〜ジュヒョウ</small></button><button data-ph="3">終盤<br><small>タイジュ〜魔界</small></button><button data-ph="4">クリア後</button></div>
+<div id="hgrec"></div>
+</div>
+<div class="win">
+<h2>🎒 手持ち</h2>
+<div id="hgownv"></div>
+</div>
+<div class="win">
+<h2>🧬 スキル継承のきほん</h2>
+<ul>
+<li>配合で生まれる子は<b>Lv1</b>。親のスキルポイント(振った分+未使用分)の<b>半分</b>を持って生まれる → 親は<b>Lv11以上</b>で配合すると得</li>
+<li>親のスキルから<b>3つまで</b>選んで継承。所持スキルが3つあるとレベルアップ時のSPが増える</li>
+<li><b>同じスキルを両親の合計で最大まで振る</b>と上位スキルになる(例:闇の心50+50 → 闇の極意/火炎100 → 極炎/いぶき100 → ブレスマスター/かしこさアップ1は合計85、2以上は合計200)。このとき下位スキル自体は取らない</li>
+<li>極意2つを最大 → SPスキル(例:闇・火・地・爆発の極意から2つ → 闇の爆炎SP/風+水・電撃・氷結・光 → 聖なる吹雪SP)</li>
+<li><b>特性は引き継げない</b>(種族で決まる)。「攻撃力+◯」「◯◯ガード大」などスキル由来のものは継承できる</li>
+<li>大事な配合の前はオートセーブOFF→手動セーブ(スキルの選び間違いを戻せる)</li>
+</ul>
+</div>
+</section>
+
 <!-- ================= 参考 ================= -->
 <section id="src">
 <div class="win">
@@ -566,5 +624,7 @@ function render(){let d=0;items.forEach(li=>{const on=!!st[li.dataset.k];li.clas
 items.forEach(li=>li.addEventListener('click',e=>{st[li.dataset.k]=!st[li.dataset.k];localStorage.setItem(KEY,JSON.stringify(st));render();}));
 render();
 </script>
+<script src="haigou_data.js"></script>
+<script src="haigou.js"></script>
 </body>
 </html>
