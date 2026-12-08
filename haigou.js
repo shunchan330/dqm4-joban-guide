@@ -60,14 +60,18 @@ const famCls=f=>'k'+(FAM.indexOf(f)+1);
 function chip(n,extra=''){const m=BY[n];if(!m)return `<span class="hgc x">${esc(n)}</span>`;const c=CUR[n];
   return `<a class="hgc ${c?(c.star?'star':'rec'):''} ${OWN.has(n)?'own':''}" data-m="${esc(n)}">${esc(n)}<i class="rk">${m.r}</i>${extra}</a>`}
 function recipeHTML(rc,childRank){return rc.split('×').map(t=>{t=t.trim();if(BY[t])return chip(t);return `<span class="hgc fam">${esc(t)}</span>`}).join('<span class="op">×</span>')}
-function locHTML(m){return (m.sc||[]).map(l=>`<li>${esc(l.replace('-',' ・ '))}</li>`).join('')}
+// スカウト場所 → GameWith のマップページ(モンスター別の直リンクは無いので、地方/ダンジョンのページを開いて絞り込む)
+const MAPP={'荒れ地の洞くつ':590081,'沈黙のほこら':590080,'うずしお海底':591527,'沈没船':590794,'からくり屋敷':590808,'わざわいの塔':590830,'パインパレス':590898,'豊作の神殿':590945,'トコナッツ海岸':591525,'カレキ地方':590082,'マルタ地方':591359,'タイボク地方':592096,'ジュヒョウ地方':592097,'タイジュ地方':592098,'魔界':591255};
+function mapURL(l){const [reg,area='']=l.split('(')[0].split('-');for(const k in MAPP){if(k!==reg&&area.startsWith(k))return 'https://gamewith.jp/monsters4/'+MAPP[k]}return MAPP[reg]?'https://gamewith.jp/monsters4/'+MAPP[reg]:''}
+function mapLink(l){const g=l.match(/[/(]([^/()]+)限定/);if(g)return ` <span class="note">🔎 ${esc(g[1])}を調べると出る(地図のピンなし)</span>`;const u=mapURL(l);return u?` <a class="maplink" href="${u}" target="_blank" rel="noopener">🗺 地図</a>`:''}
+function locHTML(m){return (m.sc||[]).map(l=>`<li>${esc(l.replace('-',' ・ '))}${mapLink(l)}</li>`).join('')+((m.sc||[]).some(l=>mapURL(l)&&!/限定/.test(l))?`<li class="note" style="list-style:none">🗺 を押すとGameWithのマップが開きます。地図右上の「モンスター絞り込み」で <b>${m.no?'No.'+m.no+' ':''}${esc(m.n)}</b> を選ぶと、出る場所にピンが立ちます。</li>`:'')}
 
 function treeHTML(n,depth,path){
   const m=BY[n],b=BEST[n];
   if(!m)return `<li>${esc(n)}</li>`;
   if(!b)return `<li>${chip(n)} <span class="note">ルートが見つかりません(配合表で確認)</span></li>`;
   if(b.how.t==='own')return `<li>${chip(n)} <span class="hgt own">手持ち</span></li>`;
-  if(b.how.t==='scout'){const best=b.how.loc;return `<li>${chip(n)} <span class="hgt sc">スカウト</span> <span class="note">${esc(best.replace('-',' ・ '))}${b.how.hard?'(逃げやすいので後ろから)':''}${/強敵/.test(best)?' ⚠️強敵=育ってから':''}</span></li>`}
+  if(b.how.t==='scout'){const best=b.how.loc;return `<li>${chip(n)} <span class="hgt sc">スカウト</span> <span class="note">${esc(best.replace('-',' ・ '))}${b.how.hard?'(逃げやすいので後ろから)':''}${/強敵/.test(best)?' ⚠️強敵=育ってから':''}</span>${mapLink(best)}</li>`}
   if(depth>14||path.includes(n))return `<li>${chip(n)} …</li>`;
   const lbl={sp:'特殊配合',q:'4体配合',kt:`系統配合(どちらかが${m.r}ランク)`}[b.how.t];
   const kids=b.how.ps.map(p=>treeHTML(p,depth+1,path.concat(n))).join('');
