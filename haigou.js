@@ -82,12 +82,18 @@ function makesFrom(n){
   return out;
 }
 
+function sbHTML(sb){
+  const li=a=>a.map((x,i)=>{const [k,v]=x.split(' — ');return `<li><b>${i+1}枠目 ${esc(k)}</b>${v?`<br><small>${esc(v)}</small>`:''}</li>`}).join('');
+  const col=(t,a)=>a&&a.length?`<div class="sbcol"><b>${t}</b><ul class="sbl">${li(a)}</ul></div>`:'';
+  return `<h3>⚔ おすすめスキル構成(3枠)</h3><div class="box"><div class="sbw">${col('まずはこれ(中盤までに作れる)',sb.now)}${col('最終形',sb.end)}</div>${sb.m?`<p class="note">💡 ${esc(sb.m)}</p>`:''}<p class="note">スキルは配合で3つまで。( )の数字=覚えるのに必要なスキルポイント。人それぞれの好みもあるので目安としてどうぞ。作り方は下の「スキル構成の考え方」へ。</p></div>`;
+}
 function detail(n){
   const m=BY[n];if(!m)return;
   const c=CUR[n],b=BEST[n];
   let h=`<div class="hgd"><div class="hgh"><b>${esc(n)}</b><span class="rk">${m.r}ランク</span><span class="kei ${famCls(m.f)}">${esc(m.f)}系</span>${m.boss?'<span class="kei">ボス</span>':''}
    <button class="hgown ${OWN.has(n)?'on':''}" data-own="${esc(n)}">${OWN.has(n)?'✅ 持ってる':'＋ 持ってるに追加'}</button></div>`;
   if(c){h+=`<div class="${c.star?'card best':'card'}" style="margin:8px 0">${c.star?'<span class="tag">最優先級</span>':''}<b>${PH[c.ph]}のおすすめ|${esc(c.role)}</b><p>${esc(c.why)}</p>${c.inherit?`<p>🧬 <b>継承・スキル</b>:${esc(c.inherit)}</p>`:''}${c.tip?`<p>📝 ${esc(c.tip)}</p>`:''}</div>`}
+  if(c&&c.sb)h+=sbHTML(c.sb);
   // 入手方法
   h+=`<h3>📍 入手方法</h3>`;
   if(m.sc)h+=`<div class="box"><b>スカウトできる場所</b><ul>${locHTML(m)}</ul></div>`;

@@ -95,6 +95,7 @@ a{color:var(--blue)}
 .hgc.fam{background:#2a2a3a;border-style:dashed;border-color:#888;cursor:default}.hgc.fam.hgsk{cursor:pointer}
 .hgc.x{opacity:.6}
 .hgd{margin-top:10px}
+.sbw{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.sbw{grid-template-columns:1fr}}.sbl{margin:4px 0 0;padding-left:0;list-style:none}.sbl li{margin:3px 0}.sbl small{opacity:.8}
 .hgh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hgh b{font-size:22px;color:var(--gold)}
 .hgown{margin-left:auto;background:#1f2658;color:#fff;border:1px solid #4a5290;border-radius:14px;padding:4px 12px;font-size:13px;cursor:pointer}.hgown.on{background:#13321f;border-color:var(--green)}
 .hgt{font-size:11px;border-radius:8px;padding:0 6px;color:#000;font-weight:bold}.hgt.sc{background:var(--green)}.hgt.kt{background:var(--blue)}.hgt.own{background:var(--gold)}
@@ -578,6 +579,29 @@ a{color:var(--blue)}
 <p class="note" style="margin-top:0">攻略動画30本+攻略サイトで繰り返し推されていたモンスター。タップで詳細(作り方・継承するスキル)。</p>
 <div id="hgph" class="hgph"><button data-ph="1">序盤<br><small>カレキ〜マルタ</small></button><button data-ph="2">中盤<br><small>タイボク〜ジュヒョウ</small></button><button data-ph="3">終盤<br><small>タイジュ〜魔界</small></button><button data-ph="4">クリア後</button></div>
 <div id="hgrec"></div>
+</div>
+<div class="win" id="sbguide">
+<h2>⚔ スキル構成の考え方(どのモンスターにも使える)</h2>
+<p class="note" style="margin-top:0">「最強」は人それぞれ。ここでは攻略サイト2つ(GameWith・Game8)の最強スキル記事と、図鑑のスキル習得表から「迷ったらこれ」をまとめています。各モンスターのおすすめ構成は、上の検索やおすすめからモンスターをタップすると出ます。</p>
+<div class="box"><b>① 枠は3つ。「攻撃1+ステータス1+耐性 or 2つめの攻撃1」が基本</b><ul>
+<li><b>かしこさが高い子 → 呪文</b>(メラガイアー・イオグランデなど)。<b>攻撃力が高い子 → 斬撃</b>(居合一閃・ギガブレイクなど)。<b>どっちも低い子 → ブレス</b>(煉獄火炎・絶対零度。ダメージがステータスに左右されない)。</li>
+<li>2枠目は伸ばしたいステータスの「〇〇アップ」。アップ3を合計200で配合するとアップ4(攻撃+200/かしこさ+400 など)。</li>
+<li>3枠目は耐性(ガード系・ガードSP)か、弱点を突く2つめの攻撃スキル。</li></ul></div>
+<div class="box"><b>② 時期別の定番(属性アタッカー)</b><ul>
+<li><b>序盤</b>:「〇〇の心」(火の心・闇の心など)</li>
+<li><b>中盤</b>:「〇〇の極意」= 同じ心を<b>両親合計100</b>で配合。例 火の極意=メラゾーマ(40)・メラガイアー(150)、闇の極意=闇の息(80)・ドルマドン(150)。配合のとき心スキル自体は取らない</li>
+<li><b>終盤</b>:強いモンスターの固有スキル。火=業火・バーニング・ゲマ/水=海王・覇海軍王ジャコラ/風=風の加護・暴風/地=ブオーン・ごうけつ/爆発=インテリ・バラモス・クラッシャー/氷結=アイスバーン・邪竜軍王ガリンガ/電撃=魔戦士ルギウス・ムドー/光=はくりゅうおう・皇帝/闇=暗闇・ランディオル大帝/物理=剣闘士・戦鬼・サムライ</li></ul></div>
+<div class="box"><b>③ 呪文役の3枠目は「〇〇ガード」が実はおいしい</b><ul>
+<li>火・水・風・爆発・氷結・電撃・闇ガードは、振るだけで<b>かしこさ+48</b>、60で属性ガード大、150で<b>消費MP半分</b>。呪文役の燃費問題がまとめて解決します。</li>
+<li>物理役・壁役なら こんらん/マヒ/休みガード(守備・HP・素早さ+<b>自動HP回復</b>)。</li>
+<li>2種のガードを合計最大で配合すると<b>ガードSP</b>(最大HP+64・最大MP+128+属性2つ+状態異常2つ)。例 溶岩ガードSP=火ガード+地ガード。</li></ul></div>
+<div class="box"><b>④ 役割別の最終形</b><ul>
+<li><b>回復</b>:超回復SP(全体回復+HP回復を最大で配合。ベホマズン・ザオリク)/神秘(ほうおう)/慈愛(リザオラル)</li>
+<li><b>壁(みがわり)</b>:ガーディアン(守備+40・マホカンタ)/守護神(ゴールデンスライム)/マッスル</li>
+<li><b>強化</b>:賢者(ゲルニック将軍。バイシオン・インテラ・ピオリム・スクルト)</li>
+<li><b>妨害</b>:ワイルド(おたけびで全体休み)</li></ul>
+<p class="note">「覚醒術士・剣聖・覇竜・天舞」も最強クラスですが、オンライン共闘の限定スキルなので、ここの構成には入れていません。</p></div>
+<p class="note">出典:<a href="https://gamewith.jp/monsters4/589619" target="_blank" rel="noopener">GameWith 最強スキル</a>/<a href="https://game8.jp/dqm4/850256" target="_blank" rel="noopener">Game8 最強スキル</a>/<a href="https://game8.jp/dqm4/852522" target="_blank" rel="noopener">Game8 SPスキル</a>(2026-12-09確認)。ゲーム内の配合画面で候補に出るか確認してから配合してください。</p>
 </div>
 <div class="win">
 <h2>🎒 手持ち</h2>
