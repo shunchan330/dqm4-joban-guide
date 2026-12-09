@@ -80,6 +80,18 @@ function treeHTML(n,depth,path){
   const kids=b.how.ps.map(p=>treeHTML(p,depth+1,path.concat(n))).join('');
   return `<li><details ${depth<3?'open':''}><summary>${chip(n)} <span class="hgt kt">${lbl}</span> <span class="note">${esc(b.how.rc)}</span></summary><ul>${kids}</ul></details></li>`;
 }
+// トーナメント表(左=集める素材 → 右=完成)
+function bkCard(n,sub,cls=''){const m=BY[n];return `<a class="bkc ${cls}" data-m="${esc(n)}">${ico(m,'bki')}<span class="bkn">${esc(n)}${m?`<i class="rk">${m.r}</i>`:''}</span>${sub?`<span class="bks">${sub}</span>`:''}</a>`}
+function bkHTML(n,depth,path){
+  const m=BY[n],b=BEST[n];
+  if(!m||!b)return bkCard(n,'ルート不明','x');
+  if(b.how.t==='own')return bkCard(n,'✅ 手持ち','own');
+  if(b.how.t==='scout'){const l=b.how.loc;return bkCard(n,'🎯 '+esc(l.replace(/^[^-]*-/,'').replace(/\(.*\)/,''))+(/強敵/.test(l)?' ⚠️強敵':''),'sc')}
+  if(depth>14||path.includes(n))return bkCard(n,'…');
+  const lbl={sp:'特殊配合',q:'4体配合',kt:'系統配合'}[b.how.t];
+  const kids=b.how.ps.map(p=>`<div class="bkk">${bkHTML(p,depth+1,path.concat(n))}<i class="bkf"></i></div>`).join('');
+  return `<div class="bkn0"><div class="bkks">${kids}</div><div class="bkme"><span class="bkl">${lbl}</span>${bkCard(n,'',depth===0?'goal':'mid')}</div></div>`;
+}
 function leaves(n,acc,path){const b=BEST[n];if(!b)return;if(b.how.t==='scout'||b.how.t==='own'||path.includes(n)||path.length>14){acc[n]=(acc[n]||0)+1;return}b.how.ps.forEach(p=>leaves(p,acc,path.concat(n)))}
 
 function makesFrom(n){
@@ -122,7 +134,7 @@ function detail(n){
     h+=`<p>${bb0.how.t==='scout'?'スカウトで仲間にできます':`配合 約<b class="gold">${bb0.steps}</b>回(素材は${STN[bb0.st]}までで集まる)`}。</p>`;
     if(bb0.how.t!=='scout'){
       h+=`<div class="box"><b>集める仲間</b><div class="hgl">${Object.entries(acc).map(([k,v])=>{const bb=BEST[k];const where=!bb?'':bb.how.t==='scout'?bb.how.loc.replace('-',' ・ '):bb.how.t==='own'?'手持ち':'(下の図で確認)';return `<div>${chip(k)} ×${v} <span class="note">${esc(where)}</span></div>`}).join('')}</div></div>`;
-      h+=`<ul class="hgtree">${treeHTML(n,0,[])}</ul><p class="note">素材は全部Lv10以上(スキルポイントが入るLv11推奨)で配合。「〇〇系」は例として一番手に入りやすいものを入れています。系統配合はランクの組み合わせで結果が変わるので、配合画面の予想で確認してください。「持ってる」を付けたモンスターはそこから計算し直します。</p>`;
+      h+=`<p class="note" style="margin-bottom:2px">🏆 配合トーナメント表:左の素材から順に配合して、右端が完成。カードをタップでそのモンスターの詳細へ。${'<span class="bkhint">横にスクロールできます →</span>'}</p><div class="bkw">${bkHTML(n,0,[])}</div><details class="note"><summary>リストで見る</summary><ul class="hgtree">${treeHTML(n,0,[])}</ul></details><p class="note">素材は全部Lv10以上(スキルポイントが入るLv11推奨)で配合。「〇〇系」は例として一番手に入りやすいものを入れています。系統配合はランクの組み合わせで結果が変わるので、配合画面の予想で確認してください。「持ってる」を付けたモンスターはそこから計算し直します。</p>`;
     }
     BEST=keep;
   }
