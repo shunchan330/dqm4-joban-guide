@@ -10,18 +10,23 @@ const TIP={
 };
 const box=document.getElementById('flout');if(!box)return;
 let only=false;
+function mapHTML(m){
+ return `<div class="flm"><div class="flmt">🗺 ${m.n}</div><div class="flmw"><img src="${m.img}" alt="${m.n}の全体マップ" loading="lazy" referrerpolicy="no-referrer">${m.p.map(([id,no,x,y])=>`<a class="flp ${st[id]?'ok':''}" style="left:${x}%;top:${y}%" data-go="${id}" title="花${no}">${st[id]?'✓':no}</a>`).join('')}</div><div class="note" style="text-align:right">ピンをタップ→その花の説明へ|✓=咲かせた花|地図:Game8</div></div>`;
+}
 function render(){
  let all=0;
  const html=FL_REG.map((reg,ri)=>{
   const fs=FL.filter(f=>f.r===ri),d=fs.filter(f=>st[f.id]).length;all+=d;
   const li=fs.filter(f=>!only||!st[f.id]).map(f=>`<li data-id="${f.id}" class="${st[f.id]?'done':''}"><input type="checkbox" ${st[f.id]?'checked':''}><div><b>花${f.no}</b> <span class="d">${f.d}</span><span class="flb"><a class="maplink" href="${f.m.replace('/original','/show')}" target="_blank" rel="noopener">🗺 地図で場所</a><a class="maplink fll" href="${f.l}" target="_blank" rel="noopener">📷 見た目</a></span></div></li>`).join('');
-  return `<details class="flr" ${d<fs.length?'open':''}><summary><b>${reg}</b> <span class="flc ${d===fs.length?'y':''}">${d} / ${fs.length}${d===fs.length?' ✅':''}</span></summary><div class="bar"><i style="width:${d/fs.length*100}%"></i></div><p class="note">${TIP[ri]||''}</p><ul class="chk">${li||'<li class="note" style="cursor:default">ぜんぶ咲かせました🌸</li>'}</ul></details>`;
+  return `<details class="flr" ${d<fs.length?'open':''}><summary><b>${reg}</b> <span class="flc ${d===fs.length?'y':''}">${d} / ${fs.length}${d===fs.length?' ✅':''}</span></summary><div class="bar"><i style="width:${d/fs.length*100}%"></i></div><p class="note">${TIP[ri]||''}</p>${FL_MAPS.filter(m=>m.r===ri).map(mapHTML).join('')}<ul class="chk">${li||'<li class="note" style="cursor:default">ぜんぶ咲かせました🌸</li>'}</ul></details>`;
  }).join('');
  box.innerHTML=html;
  document.getElementById('flpg').style.width=(all/FL.length*100)+'%';
  document.getElementById('flpgt').textContent=all+' / '+FL.length+' 開花';
 }
 box.addEventListener('click',e=>{
+ const pin=e.target.closest('a.flp');
+ if(pin){e.preventDefault();const li=box.querySelector(`li[data-id="${pin.dataset.go}"]`);if(li){li.scrollIntoView({block:'center',behavior:'smooth'});li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),1500)}return}
  if(e.target.closest('a'))return;
  const li=e.target.closest('li[data-id]');if(!li)return;
  e.preventDefault();const id=li.dataset.id;st[id]=!st[id];if(!st[id])delete st[id];
