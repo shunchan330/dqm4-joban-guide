@@ -107,6 +107,7 @@ a{color:var(--blue)}
 .hgsk{font-size:12px;margin-left:6px;cursor:pointer}
 .hgph{display:flex;gap:6px;margin:6px 0 10px}.hgph button{flex:1;background:#1f2658;color:#fff;border:1px solid #4a5290;border-radius:10px;padding:6px 2px;font-size:14px;cursor:pointer;line-height:1.3}.hgph button.on{background:var(--gold);color:#000;font-weight:bold}
 .hgcard{cursor:pointer}
+.flr{margin:10px 0;background:#121735;border:1px solid #3a4170;border-radius:10px;padding:6px 10px}.flr summary{cursor:pointer;font-size:16px}.flc{float:right;font-size:13px;color:var(--mute)}.flc.y{color:var(--green)}.flb{display:block;margin-top:4px}.flb .maplink{margin:0 6px 0 0}.fll{background:#4a5290}
 .hgx{color:var(--red);cursor:pointer;margin-left:2px}
 .kei.k1{background:#7cc4ff}.kei.k2{background:#ff9a6b}.kei.k3{background:#7de39a}.kei.k4{background:#e8c27a}.kei.k5{background:#c0c4d8}.kei.k6{background:#d99bff}.kei.k7{background:#a3b18a}.kei.k8{background:#fff}
 </style>
@@ -116,7 +117,7 @@ a{color:var(--blue)}
 <header>
 <h1>🐉 DQM4 攻略ノート</h1>
 <p>ドラゴンクエストモンスターズ4 枯れ木の国のビアンカ・フローラ|攻略動画30本+攻略サイトの情報を1ページに図解</p>
-<p class="upd">最終更新 2026-12-09(🔍配合検索を追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
+<p class="upd">最終更新 2026-12-10(🌸生命樹の花の場所を追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
 </header>
 <nav id="nav">
  <a href="#road">🏁 今夜やること</a>
@@ -125,6 +126,7 @@ a{color:var(--blue)}
  <a href="#haigou">③ 配合のしくみ</a>
  <a href="#search">🔍 配合検索</a>
  <a href="#mons">④ おすすめ配合</a>
+ <a href="#flower">🌸 生命樹の花</a>
  <a href="#lv">⑤ レベル上げ・メダル・金策</a>
  <a href="#care">⑥ 注意・DLC</a>
  <a href="#src">📺 参考動画</a>
@@ -477,6 +479,19 @@ a{color:var(--blue)}
 </div>
 </section>
 
+<!-- ================= 生命樹の花 ================= -->
+<section id="flower">
+<div class="win">
+<h2>🌸 生命樹の花の場所(全75)</h2>
+<p class="note" style="margin-top:0">各地方15個ずつ。枯れた花に<b>聖鳥のじょうろ</b>(ZL)で水をかけると咲きます。咲かせた花はタップでチェック(この端末に保存)。<b>🗺 地図で場所</b>を押すと、その地方の全体マップに★印でその花の位置が出ます。📷は現地の見た目。</p>
+<div class="bar"><i id="flpg"></i></div><p class="note" id="flpgt" style="margin:0 0 6px;text-align:right">0 / 75</p>
+<label class="note"><input type="checkbox" id="flonly"> まだ咲かせていない花だけ表示</label>
+<div id="flout"></div>
+<div class="tip"><b>咲かせるともらえる効果(ずっと続く)</b>:獲得経験値↑・ゴールド↑・ドロップ率↑・先制率↑・スカウト成功率↑。数が増えるほど大きくなり、攻略動画では「75個ぜんぶでパーティ経験値1.2倍・スタンバイ/預かり所2倍・ゴールド/ドロップ/スカウト1.5倍・先制2倍」と紹介されています。今の倍率はゲーム内の「冒険の記録」で確認できます。</div>
+<p class="note">場所の説明・地図画像の出典:<a href="https://game8.jp/dqm4/841462" target="_blank" rel="noopener">Game8「生命樹の花の場所一覧」</a>(地図はGame8のページの画像が開きます)。花の番号はGame8の番号です。</p>
+</div>
+</section>
+
 <!-- ================= レベル上げ ================= -->
 <section id="lv">
 <div class="win">
@@ -651,5 +666,7 @@ render();
 </script>
 <script src="haigou_data.js"></script>
 <script src="haigou.js"></script>
+<script src="flowers_data.js"></script>
+<script src="flowers.js"></script>
 </body>
 </html>
