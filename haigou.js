@@ -164,6 +164,7 @@ function skillList(i){
   <h3>このスキルを生まれつき持つモンスター(手に入りやすい順)</h3><div class="hgl">${ms.map(m=>{const b=BEST[m.n];return `<div>${chip(m.n)} <span class="note">${eLabel(m.n)}</span></div>`}).join('')}</div>
   <p class="note">配合のとき、親のスキルから3つまで子に引き継げます。持っているモンスターを親にすれば、ほかの子にも覚えさせられます。</p></div>`;
   $('#hgout').scrollIntoView({behavior:'smooth',block:'start'});
+  if(window.onSkillList)window.onSkillList(i);
 }
 
 function suggest(){
@@ -220,5 +221,6 @@ window.HG_detail=detail;
     if(n)el.insertAdjacentHTML('afterbegin',ico(BY[n],el.matches('.pill')?'hgi':'hgci'));
   });
 }
+window.HG={BY,esc,norm,ico,chip,earliest,eLabel,detail};// skillevo.js から使う
 })();
 

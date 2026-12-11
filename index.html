@@ -127,6 +127,13 @@ a{color:var(--blue)}
 .hgi{width:22px;height:22px;border-radius:5px;vertical-align:-6px;margin-right:4px;object-fit:cover}.hgbig{width:96px;height:96px;border-radius:14px;margin-right:6px}.hgci{width:56px;height:56px;border-radius:10px;float:left;margin:0 8px 2px 0}.card::after{content:"";display:block;clear:both}
 .flr{margin:10px 0;background:#121735;border:1px solid #3a4170;border-radius:10px;padding:6px 10px}.flr summary{cursor:pointer;font-size:16px}.flc{float:right;font-size:13px;color:var(--mute)}.flc.y{color:var(--green)}.flb{display:block;margin-top:4px}.flb .maplink{margin:0 6px 0 0}.fll{background:#4a5290}
 .flm{margin:8px 0 10px}.flmt{font-weight:bold;color:var(--gold);font-size:14px;margin-bottom:3px}.flmw{position:relative;max-width:520px;margin:0 auto;border-radius:8px;overflow:hidden;border:2px solid #4a5290}.flmw img{display:block;width:100%;height:auto}.flp{position:absolute;transform:translate(-50%,-50%);width:6.2%;aspect-ratio:1;border-radius:50%;background:#ff3d8b;border:2px solid #fff;color:#fff!important;font-weight:bold;font-size:clamp(10px,2.6vw,14px);display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 1px 4px #000a;line-height:1}.flp.ok{background:#2f9e57}.chk li.flash{outline:3px solid var(--gold);background:#3a3410}
+.sevg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}
+.sevb{display:block;background:#1f2658;border:2px solid #6670c0;border-radius:10px;padding:5px 8px;color:#fff!important;text-decoration:none;cursor:pointer;line-height:1.35}.sevb b{display:block;font-size:14.5px}.sevb small{color:#cfd4f5;font-size:11.5px}
+.sevcat{flex-wrap:wrap}.sevcat button{flex:1 1 auto;min-width:70px}
+.bkc.sev{width:118px}.sevi{font-size:26px;line-height:1.2}.sevp{display:block;color:var(--gold);font-size:11px}.bkc.egg{border-color:#d99bff}
+.sevm{display:flex;justify-content:center;gap:2px;margin-top:3px}.sevmi{width:26px;height:26px;border-radius:6px}
+.seva{margin:6px 0;font-size:13.5px}.hgc.on{border-color:var(--gold);background:#4a3a08}
+.sevmon{margin:4px 0;font-size:13.5px}.sevjump{font-weight:bold}
 .hgx{color:var(--red);cursor:pointer;margin-left:2px}
 .kei.k1{background:#7cc4ff}.kei.k2{background:#ff9a6b}.kei.k3{background:#7de39a}.kei.k4{background:#e8c27a}.kei.k5{background:#c0c4d8}.kei.k6{background:#d99bff}.kei.k7{background:#a3b18a}.kei.k8{background:#fff}
 </style>
@@ -136,7 +143,7 @@ a{color:var(--blue)}
 <header>
 <h1>🐉 DQM4 攻略ノート</h1>
 <p>ドラゴンクエストモンスターズ4 枯れ木の国のビアンカ・フローラ|攻略動画30本+攻略サイトの情報を1ページに図解</p>
-<p class="upd">最終更新 2026-12-10(🌸生命樹の花の場所・モンスター画像・配合トーナメント表を追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
+<p class="upd">最終更新 2026-12-11(🧬スキル派生表を追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
 </header>
 <nav id="nav">
  <a href="#road">🏁 今夜やること</a>
@@ -144,6 +151,7 @@ a{color:var(--blue)}
  <a href="#chart">② ストーリー</a>
  <a href="#haigou">③ 配合のしくみ</a>
  <a href="#search">🔍 配合検索</a>
+ <a href="#skillevo">🧬 スキル派生</a>
  <a href="#mons">④ おすすめ配合</a>
  <a href="#flower">🌸 生命樹の花</a>
  <a href="#lv">⑤ レベル上げ・メダル・金策</a>
@@ -661,11 +669,30 @@ a{color:var(--blue)}
 <ul>
 <li>配合で生まれる子は<b>Lv1</b>。親のスキルポイント(振った分+未使用分)の<b>半分</b>を持って生まれる → 親は<b>Lv11以上</b>で配合すると得</li>
 <li>親のスキルから<b>3つまで</b>選んで継承。所持スキルが3つあるとレベルアップ時のSPが増える</li>
-<li><b>同じスキルを両親の合計で最大まで振る</b>と上位スキルになる(例:闇の心50+50 → 闇の極意/火炎100 → 極炎/いぶき100 → ブレスマスター/かしこさアップ1は合計85、2以上は合計200)。このとき下位スキル自体は取らない</li>
+<li><b>同じスキルを両親の合計で最大まで振る</b>と上位スキルになる(例:闇の心50+50 → 闇の極意/火炎100 → 獄炎/息吹100 → ブレスマスター/かしこさアップ1は合計85、2以上は合計200)。このとき下位スキル自体は取らない</li>
 <li>極意2つを最大 → SPスキル(例:闇・火・地・爆発の極意から2つ → 闇の爆炎SP/風+水・電撃・氷結・光 → 聖なる吹雪SP)</li>
 <li><b>特性は引き継げない</b>(種族で決まる)。「攻撃力+◯」「◯◯ガード大」などスキル由来のものは継承できる</li>
 <li>大事な配合の前はオートセーブOFF→手動セーブ(スキルの選び間違いを戻せる)</li>
 </ul>
+</div>
+</section>
+
+<!-- ================= スキル派生 ================= -->
+<section id="skillevo">
+<div class="win">
+<h2>🧬 スキル派生表</h2>
+<p class="note" style="margin-top:0">スキルは配合で<b>上位スキルに派生(進化)</b>します。作りたいスキルを選ぶと、どのスキルを何ポイント振って配合すればいいかを🏆トーナメント表で出します。いちばん左のスキルを持っているモンスターと、その手に入れ方もいっしょに出ます。</p>
+<div class="box"><b>派生は3パターン</b><ul>
+<li><b>ポイント進化</b>:同じスキルを<b>最大まで</b>振って配合(片親で最大でも、両親の合計で最大でもOK)。例 闇の心50+闇の心50 → 闇の極意/HPアップ1(100) → HPアップ2 → 3 → 4</li>
+<li><b>組み合わせ</b>:決まった2つのスキルを<b>両方とも最大</b>にして配合。例 レッドソード+ブルーソード → 氷炎の剣技/極意2つ → SPスキル</li>
+<li><b>共闘タマゴ</b>:オンライン共闘(難易度3以上)のタマゴからまれに生まれる子だけが持つスキル。組み合わせると覇竜・剣聖など</li></ul>
+<p class="note" style="margin:4px 0 0">配合のとき<b>材料のスキル自体は子に継承しない</b>(継承するとポイントが減って進化しない)。ポイントの半分しか子に渡らないので、親はLv11以上で。</p></div>
+<input id="seq" type="search" placeholder="例:闇の極意/グランスペルSP/かしこさアップ/ドラキー" autocomplete="off">
+<div id="sesug"></div>
+<div id="secat" class="hgph sevcat"><button data-c="goku">🔮極意</button><button data-c="breath">🐲ブレス</button><button data-c="stat">💪ステUP</button><button data-c="ken">⚔️剣技</button><button data-c="sp">🌟SP</button><button data-c="guard">🛡ガードSP</button><button data-c="egg">🥚共闘</button></div>
+<div id="selist"></div>
+<div id="seout"></div>
+<p class="note">出典:<a href="https://game8.jp/dqm4/852309" target="_blank" rel="noopener">Game8 スキル進化一覧</a>(スキル・最大ポイント・覚える特技)/GameWith の各SPスキル記事(「どれか2つでOK」の組み合わせ・証の入手先)。2026-12-11確認。ゲーム内の配合画面で進化先が候補に出るか確認してから配合してください。</p>
 </div>
 </section>
 
@@ -707,5 +734,7 @@ render();
 <script src="haigou.js"></script>
 <script src="flowers_data.js"></script>
 <script src="flowers.js"></script>
+<script src="skillevo_data.js"></script>
+<script src="skillevo.js"></script>
 </body>
 </html>
