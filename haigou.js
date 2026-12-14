@@ -82,8 +82,10 @@ function treeHTML(n,depth,path){
 }
 // トーナメント表(左=集める素材 → 右=完成)
 function bkCard(n,sub,cls=''){const m=BY[n];return `<a class="bkc ${cls}" data-m="${esc(n)}">${ico(m,'bki')}<span class="bkn">${esc(n)}${m?`<i class="rk">${m.r}</i>`:''}</span>${sub?`<span class="bks">${sub}</span>`:''}</a>`}
+let STOP=null;// endgame.js 用: ここに入ったモンスターは枝を伸ばさない
 function bkHTML(n,depth,path){
   const m=BY[n],b=BEST[n];
+  if(depth>0&&STOP&&STOP.has(n))return bkCard(n,'👑 別の表で','own');
   if(!m||!b)return bkCard(n,'ルート不明','x');
   if(b.how.t==='own')return bkCard(n,'✅ 手持ち','own');
   if(b.how.t==='scout'){const l=b.how.loc;return bkCard(n,'🎯 '+esc(l.replace(/^[^-]*-/,'').replace(/\(.*\)/,''))+(/強敵/.test(l)?' ⚠️強敵':''),'sc')}
@@ -92,7 +94,7 @@ function bkHTML(n,depth,path){
   const kids=b.how.ps.map(p=>`<div class="bkk">${bkHTML(p,depth+1,path.concat(n))}<i class="bkf"></i></div>`).join('');
   return `<div class="bkn0"><div class="bkks">${kids}</div><div class="bkme"><span class="bkl">${lbl}</span>${bkCard(n,'',depth===0?'goal':'mid')}</div></div>`;
 }
-function leaves(n,acc,path){const b=BEST[n];if(!b)return;if(b.how.t==='scout'||b.how.t==='own'||path.includes(n)||path.length>14){acc[n]=(acc[n]||0)+1;return}b.how.ps.forEach(p=>leaves(p,acc,path.concat(n)))}
+function leaves(n,acc,path){const b=BEST[n];if(!b)return;if(path.length&&STOP&&STOP.has(n)){acc[n]=(acc[n]||0)+1;return}if(b.how.t==='scout'||b.how.t==='own'||path.includes(n)||path.length>14){acc[n]=(acc[n]||0)+1;return}b.how.ps.forEach(p=>leaves(p,acc,path.concat(n)))}
 
 function makesFrom(n){
   const m=BY[n],out=[];
@@ -221,6 +223,8 @@ window.HG_detail=detail;
     if(n)el.insertAdjacentHTML('afterbegin',ico(BY[n],el.matches('.pill')?'hgi':'hgci'));
   });
 }
-window.HG={BY,esc,norm,ico,chip,earliest,eLabel,detail};// skillevo.js から使う
+// 指定した進行度での最短ルート(endgame.js から使う)
+function routeAt(n,l,stop){const keep=BEST;BEST=BESTS[l];STOP=stop||null;const b=BEST[n];let html='';const acc={};if(b&&b.how.t!=='scout'&&b.how.t!=='own'){html=bkHTML(n,0,[]);leaves(n,acc,[])}BEST=keep;STOP=null;return{b,html,acc}}
+window.HG={BY,esc,norm,ico,chip,earliest,eLabel,detail,routeAt,BESTS:()=>BESTS};// skillevo.js から使う
 })();
 

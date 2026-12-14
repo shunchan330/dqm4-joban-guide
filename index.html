@@ -19,6 +19,14 @@ nav::-webkit-scrollbar{display:none}
 nav a{flex:0 0 auto;color:#fff;text-decoration:none;font-size:13.5px;padding:5px 11px;border-radius:16px;background:#1f2658;border:1px solid #4a5290;white-space:nowrap}
 nav a.on{background:var(--gold);color:#000;border-color:var(--gold);font-weight:bold}
 section{display:none}section.on{display:block}
+.egl{display:inline-block;margin-top:3px;font-size:12.5px;color:var(--gold)}
+.egt{margin:2px 0;font-weight:bold;color:var(--gold);font-size:13.5px}
+.egx .mix{justify-content:flex-start}
+.egmap{display:flex;flex-direction:column;gap:8px;margin:6px 0}.egrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.egar{color:var(--gold);font-weight:bold;margin:0 2px}
+.egd summary{cursor:pointer;font-size:15px}.egd summary .note{display:block;margin-left:2px}
+.egtb td{vertical-align:middle;font-size:13px}
+#egtodo .pg{height:8px;background:#26306e;border-radius:4px;overflow:hidden;margin:8px 0 2px}#egpg{display:block;height:100%;background:var(--gold);width:0}
+
 .win{background:var(--win);border:3px solid var(--line);border-radius:10px;box-shadow:0 0 0 3px #000,0 6px 20px #0008;padding:16px 14px;margin:26px 0 18px}
 .win h2{margin:-31px 0 10px;display:inline-block;background:var(--win);padding:0 10px;font-size:18px;color:var(--gold)}
 h3{font-size:16px;margin:16px 0 6px;color:var(--blue)}
@@ -157,7 +165,7 @@ a{color:var(--blue)}
 <header>
 <h1>🐉 DQM4 攻略ノート</h1>
 <p>ドラゴンクエストモンスターズ4 枯れ木の国のビアンカ・フローラ|攻略動画30本+攻略サイトの情報を1ページに図解</p>
-<p class="upd">最終更新 2026-12-12(🏰ダンジョン攻略を追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
+<p class="upd">最終更新 2026-12-14(🏆クリア後・Xランクを追加)|ネタバレ:ボス名・地方名あり(ストーリーの中身は書いていません)</p>
 </header>
 <nav id="nav">
  <a href="#road">🏁 今夜やること</a>
@@ -171,6 +179,7 @@ a{color:var(--blue)}
  <a href="#flower">🌸 生命樹の花</a>
  <a href="#lv">⑤ レベル上げ・メダル・金策</a>
  <a href="#care">⑥ 注意・DLC</a>
+ <a href="#endgame">🏆 クリア後・Xランク</a>
  <a href="#src">📺 参考動画</a>
 </nav>
 
@@ -760,6 +769,24 @@ a{color:var(--blue)}
 </section>
 
 <!-- ================= 参考 ================= -->
+<!-- ================= クリア後・Xランク ================= -->
+<section id="endgame">
+<h2>🏆 クリア後にやること・Xランク</h2>
+<p class="note">ラスボスを倒した後の進め方と、最高ランク「X」全10体の一覧・配合表。<b>Xランクは闘技場Dクラス優勝後から配合できます</b>(図鑑データの記載)。ネタバレ:Xランクとクリア後ボスの名前あり。</p>
+<h3>✅ クリア後にやること(おすすめ順)</h3>
+<p class="note">タップでチェック(この端末に保存)。→ のリンクで詳しい説明のタブへ。</p>
+<div id="egtodo"></div>
+<h3>👑 Xランク一覧(作りやすい順)</h3>
+<p class="note">配合式のモンスターをタップすると🔍配合検索で詳細を開きます。「配合 約○回」は、素材を全部スカウトから集めた場合の配合回数の目安(手持ちに登録した分は減ります)。</p>
+<div id="egx"></div>
+<h3 id="xmapH">🗺 Xランク配合マップ(どのXがどのXの素材か)</h3>
+<div id="egmapw"></div>
+<h3>📋 Xランク配合表</h3>
+<p class="note">タップで開くと、素材ごとの作り方と、スカウトから完成までのトーナメント表が出ます。</p>
+<div id="egtab"></div>
+<p class="note">データ:配合式・特性・ランクは<a href="https://gamewith.jp/monsters4/563338" target="_blank" rel="noopener">GameWith 図鑑</a>、やること・おすすめの順番は📺参考動画と攻略サイトのまとめ。最短ルートは自動計算なので、系統配合のランク条件はゲーム内の配合画面で確認してください。</p>
+</section>
+
 <section id="src">
 <div class="win">
 <h2>📺 参考にした攻略動画(再生数順)</h2>
@@ -768,6 +795,7 @@ a{color:var(--blue)}
 <div class="win">
 <h2>📰 更新履歴</h2>
 <ul class="note" id="uplog">
+<li>12/14 「🏆 クリア後・Xランク」タブを追加:クリア後にやること13項目(チェック付き)/Xランク全10体の一覧(作りやすい順・配合式・特性・配合回数の目安)/Xランク配合マップ/Xランク配合表(素材ごとの作り方+スカウトから完成までのトーナメント表)</li>
 <li>12/14 朝の更新:攻略動画8本を追加学習。<span class="new">12/14</span> 印の9か所を追記(裏ボスの階と落とす証の一覧/キメラ・ケイローンでの裏ボス周回/カンダタ戦の期限と限定報酬/共闘Sブオーン/お別れのたね大量稼ぎ/アクセ強化のレシピ/探検隊のよけ方/メタル狩り型ゴールデンスライム/共闘タマゴのスキル進化)</li>
 <li>12/13 朝の更新:攻略動画8本を追加学習。<span class="new">12/13</span> 印の8か所を追記(カレキのお見合い3か所とスキルのたね/真モンスターマスターへの道/魔界の裏ボス6体周回の順番と狩り役/共闘日替わりのマダンテ編成/カンダタ戦の2体編成/育成の仕上げの順番/ゾーマの打ち分け/スカウト用の属性ガード)</li>
 <li>12/12 朝の更新:攻略動画8本・AppMedia記事5本を追加学習。<span class="new">12/12</span> 印の10か所を追記(レアモンスターのじょうろ出現場所/素材の周回先/リング無しメタルキング周回ルート/毒リンゴの森の袋で金策/オンライン他国マスターでモンスター入手/共闘ソロ周回のわるあがきパーティ/なぞの肉の引き直し/バラモス→ムドー→デスタムーア/プラス値の引き継ぎ方/○○アップ系スキルは捨てない・Xランクの目標)</li>
@@ -804,5 +832,6 @@ render();
 <script src="skillevo.js"></script>
 <script src="dungeon_data.js"></script>
 <script src="dungeon.js"></script>
+<script src="endgame.js"></script>
 </body>
 </html>
