@@ -2,10 +2,10 @@
 (function(){
 const KEY='dqm4flower';let st=JSON.parse(localStorage.getItem(KEY)||'{}');
 const TIP={
- 0:'最初の地方。15個ぜんぶ咲かせると序盤のレベル上げ・スカウトが楽になります(攻略動画4本で「最優先」)。',
+ 0:'1〜5はカラット荒野、6〜9はカレキ平原、10〜15はジメジメ湿原。最初の地方。15個ぜんぶ咲かせると序盤のレベル上げ・スカウトが楽になります(攻略動画4本で「最優先」)。',
  1:'1〜6はトコナッツ海岸、7〜15はうずしお海底。攻略動画によると、右下と左上の花は水中から上がった先にあります。',
- 2:'1〜5はヒガンノ竹林、6〜12はシデン棚田、13〜15はからくり屋敷のまわり。',
- 3:'1〜5はゴウセツ岳、6〜13はシバレル雪原、14〜15はガチゴチ氷河。北側(ゴウセツ岳)は「わざわいの塔・入口」にルーラして降りると回りやすい。',
+ 2:'1〜5はヒガンノ竹林、6〜10はシデン棚田、11〜15はからくり庭園(からくり屋敷のまわり)。',
+ 3:'Game8の説明では1〜5がゴウセツ岳、6〜13がシバレル雪原、14〜15がガチゴチ氷河。GameWithは1〜11をゴウセツ岳、12〜13をシバレル雪原と呼んでいます(場所は同じで、エリアの区切り方が違うだけ)。北側(ゴウセツ岳)は「わざわいの塔・入口」にルーラして降りると回りやすい。',
  4:'リョクオー平野・ネクタリア湖・果汁滝のほとり・豊作の神殿・毒リンゴの森・もぎもぎ台地に散らばっています。'
 };
 const box=document.getElementById('flout');if(!box)return;
@@ -17,7 +17,7 @@ function render(){
  let all=0;
  const html=FL_REG.map((reg,ri)=>{
   const fs=FL.filter(f=>f.r===ri),d=fs.filter(f=>st[f.id]).length;all+=d;
-  const li=fs.filter(f=>!only||!st[f.id]).map(f=>`<li data-id="${f.id}" class="${st[f.id]?'done':''}"><input type="checkbox" ${st[f.id]?'checked':''}><div><b>花${f.no}</b> <span class="d">${f.d}</span><span class="flb"><a class="maplink" href="${f.m.replace('/original','/show')}" target="_blank" rel="noopener">🗺 地図で場所</a><a class="maplink fll" href="${f.l}" target="_blank" rel="noopener">📷 見た目</a></span></div></li>`).join('');
+  const li=fs.filter(f=>!only||!st[f.id]).map(f=>`<li data-id="${f.id}" class="${st[f.id]?'done':''}"><input type="checkbox" ${st[f.id]?'checked':''}><div><b>花${f.no}</b>${f.g?` <span class="flg">${f.g}</span>`:''} <span class="d">${f.d}</span><span class="flb"><a class="maplink" href="${f.m.replace('/original','/show')}" target="_blank" rel="noopener">🗺 地図で場所</a><a class="maplink fll" href="${f.l}" target="_blank" rel="noopener">📷 見た目</a></span></div></li>`).join('');
   return `<details class="flr" ${d<fs.length?'open':''}><summary><b>${reg}</b> <span class="flc ${d===fs.length?'y':''}">${d} / ${fs.length}${d===fs.length?' ✅':''}</span></summary><div class="bar"><i style="width:${d/fs.length*100}%"></i></div><p class="note">${TIP[ri]||''}</p>${FL_MAPS.filter(m=>m.r===ri).map(mapHTML).join('')}<ul class="chk">${li||'<li class="note" style="cursor:default">ぜんぶ咲かせました🌸</li>'}</ul></details>`;
  }).join('');
  box.innerHTML=html;
