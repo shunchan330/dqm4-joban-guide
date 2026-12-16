@@ -57,11 +57,13 @@ function bestLoc(m){let b=null,bv=1e9;(m.sc||[]).forEach(l=>{const v=locExtra(l)
 
 // ---- 表示部品 ----
 const famCls=f=>'k'+(FAM.indexOf(f)+1);
+const FAMI={'スライム':'💧','ドラゴン':'🐉','自然':'🌿','魔獣':'🐾','物質':'⚙️','悪魔':'😈','ゾンビ':'💀','???':'❓'};
+const famTag=(f,cls='kei')=>`<span class="${cls} ${famCls(f)}">${FAMI[f]||''}${esc(f)}</span>`;
 // モンスター画像(GameWith図鑑のアイコンを直接読み込み・サイトには置かない)
 const IMG=m=>m&&m.i?`https://img.gamewith.jp/article_tools/monsters4/gacha/monster_${m.i}.png`:'';
 function ico(m,cls='hgi'){const u=IMG(m);return u?`<img class="${cls}" src="${u}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
 function chip(n,extra=''){const m=BY[n];if(!m)return `<span class="hgc x">${esc(n)}</span>`;const c=CUR[n];
-  return `<a class="hgc ${c?(c.star?'star':'rec'):''} ${OWN.has(n)?'own':''}" data-m="${esc(n)}">${ico(m)}${esc(n)}<i class="rk">${m.r}</i>${extra}</a>`}
+  return `<a class="hgc ${c?(c.star?'star':'rec'):''} ${OWN.has(n)?'own':''}" data-m="${esc(n)}">${ico(m)}${esc(n)}<i class="rk">${m.r}</i><i class="kfi" title="${esc(m.f)}系">${FAMI[m.f]||''}</i>${extra}</a>`}
 function recipeHTML(rc,childRank){return rc.split('×').map(t=>{t=t.trim();if(BY[t])return chip(t);return `<span class="hgc fam">${esc(t)}</span>`}).join('<span class="op">×</span>')}
 // スカウト場所 → GameWith のマップページ(モンスター別の直リンクは無いので、地方/ダンジョンのページを開いて絞り込む)
 const MAPP={'荒れ地の洞くつ':590081,'沈黙のほこら':590080,'うずしお海底':591527,'沈没船':590794,'からくり屋敷':590808,'わざわいの塔':590830,'パインパレス':590898,'豊作の神殿':590945,'トコナッツ海岸':591525,'カレキ地方':590082,'マルタ地方':591359,'タイボク地方':592096,'ジュヒョウ地方':592097,'タイジュ地方':592098,'魔界':591255};
@@ -81,7 +83,7 @@ function treeHTML(n,depth,path){
   return `<li><details ${depth<3?'open':''}><summary>${chip(n)} <span class="hgt kt">${lbl}</span> <span class="note">${esc(b.how.rc)}</span></summary><ul>${kids}</ul></details></li>`;
 }
 // トーナメント表(左=集める素材 → 右=完成)
-function bkCard(n,sub,cls=''){const m=BY[n];return `<a class="bkc ${cls}" data-m="${esc(n)}">${ico(m,'bki')}<span class="bkn">${esc(n)}${m?`<i class="rk">${m.r}</i>`:''}</span>${sub?`<span class="bks">${sub}</span>`:''}</a>`}
+function bkCard(n,sub,cls=''){const m=BY[n];return `<a class="bkc ${cls}" data-m="${esc(n)}">${ico(m,'bki')}<span class="bkn">${esc(n)}</span>${m?`<span class="bkrf"><i class="rk">${m.r}</i>${famTag(m.f,'kei bkfam')}</span>`:''}${sub?`<span class="bks">${sub}</span>`:''}</a>`}
 let STOP=null;// endgame.js 用: ここに入ったモンスターは枝を伸ばさない
 function bkHTML(n,depth,path){
   const m=BY[n],b=BEST[n];
@@ -111,7 +113,7 @@ function sbHTML(sb){
 function detail(n){
   const m=BY[n];if(!m)return;
   const c=CUR[n],b=BEST[n];
-  let h=`<div class="hgd"><div class="hgh">${ico(m,'hgbig')}<b>${esc(n)}</b><span class="rk">${m.r}ランク</span><span class="kei ${famCls(m.f)}">${esc(m.f)}系</span>${m.boss?'<span class="kei">ボス</span>':''}
+  let h=`<div class="hgd"><div class="hgh">${ico(m,'hgbig')}<b>${esc(n)}</b><span class="rk">${m.r}ランク</span><span class="kei ${famCls(m.f)}">${FAMI[m.f]||""}${esc(m.f)}系</span>${m.boss?'<span class="kei">ボス</span>':''}
    <button class="hgown ${OWN.has(n)?'on':''}" data-own="${esc(n)}">${OWN.has(n)?'✅ 持ってる':'＋ 持ってるに追加'}</button></div>`;
   if(c){h+=`<div class="${c.star?'card best':'card'}" style="margin:8px 0">${c.star?'<span class="tag">最優先級</span>':''}<b>${PH[c.ph]}のおすすめ|${esc(c.role)}</b><p>${esc(c.why)}</p>${c.inherit?`<p>🧬 <b>継承・スキル</b>:${esc(c.inherit)}</p>`:''}${c.tip?`<p>📝 ${esc(c.tip)}</p>`:''}</div>`}
   if(c&&c.sb)h+=sbHTML(c.sb);
@@ -184,7 +186,7 @@ function suggest(){
 function recList(ph){
   document.querySelectorAll('#hgph button').forEach(b=>b.classList.toggle('on',+b.dataset.ph===ph));
   const cs=HG_CUR.filter(c=>c.ph===ph);
-  $('#hgrec').innerHTML=`<div class="cards">${cs.map(c=>{const m=BY[c.n],b=BEST[c.n];return `<div class="card ${c.star?'best':''} hgcard" data-m="${esc(c.n)}">${c.star?'<span class="tag">最優先級</span>':''}${ico(m,'hgci')}<b class="t">${esc(c.n)}</b><span class="rk">${m.r}</span><span class="kei ${famCls(m.f)}">${esc(m.f)}</span><p class="note" style="margin:2px 0">${esc(c.role)}${eLabel(c.n)?'|'+eLabel(c.n):''}</p><p>${esc(c.why)}</p></div>`}).join('')}</div>`;
+  $('#hgrec').innerHTML=`<div class="cards">${cs.map(c=>{const m=BY[c.n],b=BEST[c.n];return `<div class="card ${c.star?'best':''} hgcard" data-m="${esc(c.n)}">${c.star?'<span class="tag">最優先級</span>':''}${ico(m,'hgci')}<b class="t">${esc(c.n)}</b><span class="rk">${m.r}</span><span class="kei ${famCls(m.f)}">${FAMI[m.f]||""}${esc(m.f)}</span><p class="note" style="margin:2px 0">${esc(c.role)}${eLabel(c.n)?'|'+eLabel(c.n):''}</p><p>${esc(c.why)}</p></div>`}).join('')}</div>`;
 }
 
 function ownView(){
