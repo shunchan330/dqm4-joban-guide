@@ -1,5 +1,6 @@
 // 🎍 年末バトルタブ。仲間内の大会(トーナメント/総当たり)・ルーレット抽選・縛りルール・パーティのルールチェック。
 // 状態は localStorage 'dqm4battle'。共有リンク(?b=...)で同じ表を他の人のスマホでも開ける。
+// 2026-12-23: 「部屋」機能=Firebase Realtime Database(dqm4-f6727・REST+EventSource)で同じ部屋の全員の画面に即反映(?r=部屋コード)。
 (function(){
 const box=document.getElementById('battleout');if(!box||typeof HG_M==='undefined')return;
 const KEY='dqm4battle';
@@ -16,7 +17,60 @@ function blank(){return{title:'年末バトル 2026',date:'2026-12-30',fmt:'tour
  banSk:['マダンテ'],banMon:[],memo:'プライベートマッチ/ラウンド数・入れ替え回数は当日決める',
  party:{},hide:false,seed:[],res:{},rr:{},rrOrder:[]}}
 let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));push(false)}
+
+// ---------- みんなで同時編集(部屋) ----------
+// データ: /battle/<部屋コード>/s/<項目> = JSON文字列(パーティは party/<人番号>)。変わった項目だけPATCHで送り、EventSourceで受け取る。
+// hide(伏せる)は各自の画面の設定なので送らない。
+const DB='https://dqm4-f6727-default-rtdb.asia-southeast1.firebasedatabase.app';
+const RKEY='dqm4battle_room',SOLO='dqm4battle_solo';
+const SYNC=['title','date','fmt','rank','slots','players','banSk','banMon','memo','seed','res','rr','rrOrder'];
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>CH[b%CH.length]).join('');
+const normCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+let room=normCode(localStorage.getItem(RKEY)),es=null,last={},net='',mode='',pend=false;
+function snap(){const o={};SYNC.forEach(k=>o[k]=JSON.stringify(S[k]));Object.keys(S.party).forEach(i=>o['party/'+i]=JSON.stringify(S.party[i]));return o}
+function push(all){if(!room||mode==='join')return;const s=snap(),d={};
+ Object.keys(s).forEach(k=>{if(all||s[k]!==last[k])d[k]=s[k]});
+ Object.keys(last).forEach(k=>{if(!(k in s))d[k]=null});
+ if(!Object.keys(d).length)return;
+ Object.keys(d).forEach(k=>{if(d[k]===null)delete last[k];else last[k]=d[k]});
+ setNet('send');
+ fetch(DB+'/battle/'+room+'/s.json',{method:'PATCH',body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0;setNet('ok')}).catch(()=>{last={};setNet('err')})}
+const PJ=v=>{try{return JSON.parse(v)}catch(e){return undefined}};
+function applyAt(seg,data){
+ if(!seg.length){S.party={};last={};if(data)Object.keys(data).forEach(k=>applyAt([k],data[k]));return}
+ const k=seg[0];
+ if(k==='party'){
+  if(seg.length===1){S.party={};Object.keys(last).forEach(x=>{if(x.startsWith('party/'))delete last[x]});if(data)Object.keys(data).forEach(i=>applyAt(['party',i],data[i]));return}
+  const i=seg[1];if(data==null){delete S.party[i];delete last['party/'+i]}else{const v=PJ(data);if(v!==undefined){S.party[i]=v;last['party/'+i]=data}}return}
+ if(!SYNC.includes(k))return;
+ if(data==null){S[k]=blank()[k];delete last[k]}else{const v=PJ(data);if(v!==undefined){S[k]=v;last[k]=data}}}
+function setNet(v){net=v;const el=document.getElementById('bt-net');if(el)el.innerHTML=netLabel()}
+function netLabel(){return {ok:'<span class="bt-ok">🟢 つながっています</span>',send:'<span class="bt-wa">⏫ 送信中…</span>',wait:'<span class="bt-wa">⏳ 接続中…</span>',err:'<span class="bt-ng">🔴 つながっていません(電波を確認・自動で再接続します)</span>'}[net]||''}
+function focusIn(){const a=document.activeElement;return a&&box.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function later(){if(spinning||focusIn()){pend=true;return}pend=false;render()}
+function connect(){if(es){es.close();es=null}last={};if(!room){setNet('');return}
+ setNet('wait');
+ es=new EventSource(DB+'/battle/'+room+'/s.json');
+ const on=(ev,patch)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m||typeof m.path!=='string')return;
+  const seg=m.path.split('/').filter(Boolean);
+  if(!seg.length&&!patch&&m.data==null){ // 部屋が空
+   if(mode==='join'){alert('部屋コード「'+room+'」の部屋が見つかりません。コードを確認してください');leaveRoom();return}
+   mode='';push(true);render();return}
+  if(patch)Object.keys(m.data||{}).forEach(k=>applyAt(seg.concat(k.split('/').filter(Boolean)),m.data[k]));else applyAt(seg,m.data);
+  if(mode==='join'){mode='';}
+  localStorage.setItem(KEY,JSON.stringify(S));setNet('ok');later()};
+ es.addEventListener('put',e=>on(e,false));es.addEventListener('patch',e=>on(e,true));
+ es.addEventListener('cancel',()=>setNet('err'));es.onerror=()=>setNet('err');es.onopen=()=>{if(net!=='ok')setNet('ok')}}
+function enterRoom(code,how){code=normCode(code);if(code.length<6){alert('部屋コードは8文字です');return}
+ if(!room&&!localStorage.getItem(SOLO))localStorage.setItem(SOLO,JSON.stringify(S)); // 1人用の表を退避(部屋から出たら戻す)
+ room=code;mode=how;localStorage.setItem(RKEY,room);connect();render()}
+function leaveRoom(){if(es){es.close();es=null}room='';mode='';last={};localStorage.removeItem(RKEY);
+ try{const b=localStorage.getItem(SOLO);if(b){S=Object.assign(blank(),JSON.parse(b));localStorage.removeItem(SOLO);localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
+ setNet('');render()}
+const inviteURL=()=>location.origin+location.pathname+'?r='+room+'#battle';
+box.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!focusIn())later()},0));
 
 // ---------- 共有リンク ----------
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -24,6 +78,8 @@ const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/
 (function(){const q=new URLSearchParams(location.search).get('b');if(!q)return;
  try{const d=JSON.parse(b64d(q));if(confirm('共有された「'+(d.title||'年末バトル')+'」の表を読み込みますか?\n(この端末の年末バトルの内容は上書きされます)')){S=Object.assign(blank(),d);save()}}catch(e){alert('共有リンクが読み込めませんでした')}
  history.replaceState(null,'',location.pathname+'#battle');if(location.hash!=='#battle')location.hash='#battle';})();
+let joinFromURL=normCode(new URLSearchParams(location.search).get('r'));
+if(joinFromURL){history.replaceState(null,'',location.pathname+'#battle');if(location.hash!=='#battle')location.hash='#battle'}
 
 // ---------- ルールチェック ----------
 function techOf(skName){const s=SKN[skName];return s?s.t.map(t=>t[0]):[]}
@@ -126,7 +182,15 @@ function render(){
  // ルール表示(画面共有用)
  h+=`<div class="win"><h2>📜 ${esc(S.title)} のルール</h2><div class="bt-rule">${esc(ruleText()).replace(/\n/g,'<br>')}</div>
  <div class="bt-row"><button class="pri" data-a="full">${big?'↩ 大画面をやめる':'📺 大画面モード(画面共有用)'}</button><button data-a="share">🔗 共有リンクをコピー</button><button data-a="line">📱 LINE用の文をコピー</button></div>
- <div style="font-size:12.5px;color:var(--mute)">画面共有はLINEのビデオ通話→「画面シェア」で、このページを大画面モードにして見せるのがおすすめ。共有リンクは「今の表・ルール」をそのまま渡せます(リアルタイム同期ではないので、結果を入れた後にもう一度送ってください)。</div></div>`;
+ <div style="font-size:12.5px;color:var(--mute)">画面共有はLINEのビデオ通話→「画面シェア」で、このページを大画面モードにして見せるのがおすすめ。みんなで入力するなら上の「部屋」を使ってください(共有リンクはその時点の表のコピーで、あとの変更は反映されません)。</div></div>`;
+ // 部屋(同時編集)
+ h+=`<div class="win"><h2>🔴 みんなで同時に編集</h2>`+(room?
+ `<div class="bt-row">部屋コード <b style="font-size:24px;letter-spacing:3px;color:var(--gold)">${esc(room)}</b> <span id="bt-net">${netLabel()}</span></div>
+ <div class="bt-row"><button class="pri" data-a="rinv">🔗 招待リンクをコピー</button><button class="dng" data-a="rleave">部屋から出る</button></div>
+ <div style="font-size:12.5px;color:var(--mute)">同じ部屋の人が設定・抽選・勝者・使用キャラを入れると、全員の画面に数秒で反映されます(だれが入力してもOK)。「伏せる」と大画面モードは自分の画面だけ。</div>`:
+ `<div class="bt-row"><button class="pri" data-a="rnew">＋ 部屋を作る(今の表で始める)</button></div>
+ <div class="bt-row">招待された人: コード <input id="bt-room" style="width:150px;text-transform:uppercase" placeholder="8文字"><button data-a="rjoin">部屋に入る</button></div>
+ <div style="font-size:12.5px;color:var(--mute)">幹事が部屋を作る→「招待リンク」をLINEに貼る→みんながリンクを開くだけで、同じ表を全員で編集できます。</div>`)+`</div>`;
  // 設定
  h+=`<div class="win"><h2>⚙️ 大会の設定</h2>
  <div class="bt-row">大会名 <input id="bt-title" value="${esc(S.title)}" style="width:180px"> 日付 <input id="bt-date" type="date" value="${esc(S.date)}"></div>
@@ -240,7 +304,7 @@ function spinAll(){let it;while((it=wheelItems()).length){commit(it[Math.floor(M
 
 // ---------- 操作 ----------
 function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert(msg)).catch(()=>prompt('コピーしてください',t))}
-function lineText(){let t=ruleText()+'\n';
+function lineText(){let t=ruleText()+'\n'+(room?'\n📱 みんなの表(ここから入力できます)\n'+inviteURL()+'\n':'');
  if(S.fmt==='tour'){const R=rounds();t+='\n【組み合わせ】\n';R.forEach((rd,r)=>{const ms=rd.filter(m=>!(m.a===null&&m.b===null));if(!ms.length)return;t+=RNAME(r,R.length)+'\n';
   ms.forEach(m=>{const f=p=>p===null?'シード':p===undefined?'?':S.players[p]+(m.w===p&&!m.bye?'○':'');t+='・'+f(m.a)+' vs '+f(m.b)+'\n'})});
   const c=R[R.length-1][0].w;if(c!=null)t+='\n👑 優勝 '+S.players[c]+'\n'}
@@ -252,6 +316,10 @@ box.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(a==='full'){document.body.classList.toggle('bt-full');if(document.body.classList.contains('bt-full')&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen();render();return}
  if(a==='share'){const u=location.origin+location.pathname+'?b='+b64e(JSON.stringify(S))+'#battle';copy(u,'共有リンクをコピーしました。LINEに貼ってください');return}
  if(a==='line'){copy(lineText(),'LINE用の文をコピーしました');return}
+ if(a==='rnew'){if(confirm('今の表で新しい部屋を作りますか?'))enterRoom(newCode(),'create');return}
+ if(a==='rjoin'){enterRoom(document.getElementById('bt-room').value,'join');return}
+ if(a==='rinv'){copy(inviteURL(),'招待リンクをコピーしました。LINEに貼ってください\n(部屋コード '+room+')');return}
+ if(a==='rleave'){if(confirm('部屋から出ますか?(部屋の表は残ります。この端末は部屋に入る前の表に戻ります)'))leaveRoom();return}
  if(a==='spin'){spin();return}
  if(a==='spinall'){if(confirm('残りを一気に抽選しますか?'))spinAll();return}
  if(a==='addp'){S.players.push('プレイヤー'+(S.players.length+1));setupChanged()}
@@ -277,5 +345,5 @@ box.addEventListener('change',ev=>{const el=ev.target;
  else if(el.dataset.f){const e=partyOf(+el.dataset.i)[+el.dataset.j];const f=el.dataset.f;if(f==='n')e.n=el.value.trim();else if(f==='size')e.size=el.value;else{e.sk=e.sk||['','',''];e.sk[+f.slice(2)]=el.value.trim()}}
  else return;
  save();render()});
-render();
+if(joinFromURL&&joinFromURL!==room){if(room){if(es)es.close();room=''}enterRoom(joinFromURL,'join')}else{connect();render()}
 })();
