@@ -12,9 +12,9 @@ const ico=m=>(window.HG&&m)?HG.ico(m):'';
 const COLORS=['#e8453c','#2d8cf0','#f5a623','#7d4cdb','#19be6b','#ff6fb5','#00b8c4','#a0522d'];
 const SUGGEST=['マダンテ','次元の嵐','トリックボール','ジゴスパーク','メガザル','いてつくはどう','ザオリーマ','居合一閃'];
 
-function blank(){return{title:'年末バトル 2026',date:'2026-12-30',fmt:'tour',rank:'A',slots:4,
+function blank(){return{title:'年末バトル 2026',date:'2026-12-30',fmt:'tour',rank:'A',slots:4,stand:4,banSkPer:1,banMonPer:2,picks:{},
  players:['しゅんすけ','プレイヤー2','プレイヤー3','プレイヤー4','プレイヤー5','プレイヤー6'],
- banSk:['マダンテ'],banMon:[],memo:'プライベートマッチ/ラウンド数・入れ替え回数は当日決める',
+ banSk:[],banMon:[],memo:'プライベートマッチ/ラウンド数・入れ替え回数は当日決める',
  party:{},hide:false,seed:[],res:{},rr:{},rrOrder:[]}}
 let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
 function save(){localStorage.setItem(KEY,JSON.stringify(S));push(false)}
@@ -24,27 +24,37 @@ function save(){localStorage.setItem(KEY,JSON.stringify(S));push(false)}
 // hide(伏せる)は各自の画面の設定なので送らない。
 const DB='https://dqm4-f6727-default-rtdb.asia-southeast1.firebasedatabase.app';
 const RKEY='dqm4battle_room',SOLO='dqm4battle_solo';
-const SYNC=['title','date','fmt','rank','slots','players','banSk','banMon','memo','seed','res','rr','rrOrder'];
+const SYNC=['title','date','fmt','rank','slots','stand','banSkPer','banMonPer','players','banSk','banMon','memo','seed','res','rr','rrOrder'];
+const PER=['party','picks']; // 人ごとに分けて送る項目
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>CH[b%CH.length]).join('');
 const normCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let room=normCode(localStorage.getItem(RKEY)),es=null,last={},net='',mode='',pend=false;
-function snap(){const o={};SYNC.forEach(k=>o[k]=JSON.stringify(S[k]));Object.keys(S.party).forEach(i=>o['party/'+i]=JSON.stringify(S.party[i]));return o}
-function push(all){if(!room||mode==='join')return;const s=snap(),d={};
+function snap(){const o={};SYNC.forEach(k=>o[k]=JSON.stringify(S[k]));PER.forEach(g=>Object.keys(S[g]||{}).forEach(i=>o[g+'/'+i]=JSON.stringify(S[g][i])));return o}
+// 送信は1本ずつ(順番が入れ替わって古い値が勝つのを防ぐ)。送った値は自分の変更が戻ってくるまで pendK に覚え、途中で届く古い値は無視する。
+let sending=false,dirty=false,pendK={};
+function localStr(k){const x=k.split('/');return JSON.stringify(x.length>1?(S[x[0]]||{})[x[1]]:S[k])}
+function pending(k,data){
+ if(k in last){const l=localStr(k);if(l!==last[k]&&l!==data)return true} // まだ送っていない自分の変更がある項目は上書きしない
+ const q=pendK[k];if(!q)return false;if(data===q.v||Date.now()-q.t>5000){delete pendK[k];return false}return true}
+function push(all){if(!room||mode==='join')return;if(sending){dirty=true;return}const s=snap(),d={};
  Object.keys(s).forEach(k=>{if(all||s[k]!==last[k])d[k]=s[k]});
  Object.keys(last).forEach(k=>{if(!(k in s))d[k]=null});
  if(!Object.keys(d).length)return;
  Object.keys(d).forEach(k=>{if(d[k]===null)delete last[k];else last[k]=d[k]});
- setNet('send');
- fetch(DB+'/battle/'+room+'/s.json',{method:'PATCH',body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0;setNet('ok')}).catch(()=>{last={};setNet('err')})}
+ const now=Date.now();Object.keys(d).forEach(k=>pendK[k]={v:d[k],t:now});
+ setNet('send');sending=true;
+ fetch(DB+'/battle/'+room+'/s.json',{method:'PATCH',body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw 0;setNet('ok')}).catch(()=>{last={};pendK={};setNet('err')})
+  .finally(()=>{sending=false;if(dirty){dirty=false;push(false)}})}
 const PJ=v=>{try{return JSON.parse(v)}catch(e){return undefined}};
 function applyAt(seg,data){
- if(!seg.length){S.party={};last={};if(data)Object.keys(data).forEach(k=>applyAt([k],data[k]));return}
+ if(!seg.length){PER.forEach(g=>{const keep={};Object.keys(S[g]||{}).forEach(i=>{if(pendK[g+'/'+i])keep[i]=S[g][i]});S[g]=keep});last={};if(data)Object.keys(data).forEach(k=>applyAt([k],data[k]));return}
  const k=seg[0];
- if(k==='party'){
-  if(seg.length===1){S.party={};Object.keys(last).forEach(x=>{if(x.startsWith('party/'))delete last[x]});if(data)Object.keys(data).forEach(i=>applyAt(['party',i],data[i]));return}
-  const i=seg[1];if(data==null){delete S.party[i];delete last['party/'+i]}else{const v=PJ(data);if(v!==undefined){S.party[i]=v;last['party/'+i]=data}}return}
+ if(PER.includes(k)){S[k]=S[k]||{};
+  if(seg.length===1){const keep={};Object.keys(S[k]).forEach(i=>{if(pendK[k+'/'+i])keep[i]=S[k][i]});S[k]=keep;Object.keys(last).forEach(x=>{if(x.startsWith(k+'/'))delete last[x]});if(data)Object.keys(data).forEach(i=>applyAt([k,i],data[i]));return}
+  const i=seg[1];if(pending(k+'/'+i,data))return;if(data==null){delete S[k][i];delete last[k+'/'+i]}else{const v=PJ(data);if(v!==undefined){S[k][i]=v;last[k+'/'+i]=data}}return}
  if(!SYNC.includes(k))return;
+ if(pending(k,data))return;
  if(data==null){S[k]=blank()[k];delete last[k]}else{const v=PJ(data);if(v!==undefined){S[k]=v;last[k]=data}}}
 function setNet(v){net=v;const el=document.getElementById('bt-net');if(el)el.innerHTML=netLabel()}
 function netLabel(){return {ok:'<span class="bt-ok">🟢 つながっています</span>',send:'<span class="bt-wa">⏫ 送信中…</span>',wait:'<span class="bt-wa">⏳ 接続中…</span>',err:'<span class="bt-ng">🔴 つながっていません(電波を確認・自動で再接続します)</span>'}[net]||''}
@@ -83,13 +93,16 @@ if(joinFromURL){history.replaceState(null,'',location.pathname+'#battle');if(loc
 
 // ---------- ルールチェック ----------
 function techOf(skName){const s=SKN[skName];return s?s.t.map(t=>t[0]):[]}
-function hitBan(word){return S.banSk.find(b=>b&&String(word).includes(b))}
+function pickOf(i){const o=(S.picks||(S.picks={}))[i]||(S.picks[i]={sk:[],mon:[]});o.sk=o.sk||[];o.mon=o.mon||[];return o}
+function allBanSk(){const a=S.banSk.slice();S.players.forEach((_,i)=>pickOf(i).sk.slice(0,S.banSkPer).forEach(v=>{if(v&&!a.includes(v))a.push(v)}));return a}
+function allBanMon(){const a=S.banMon.slice();S.players.forEach((_,i)=>pickOf(i).mon.slice(0,S.banMonPer).forEach(v=>{if(v&&!a.includes(v))a.push(v)}));return a}
+function hitBan(word){return allBanSk().find(b=>b&&String(word).includes(b))}
 function checkMon(e){ // e={n,size,sk:[...]}
  const out=[];const m=BY[e.n];
  if(!e.n)return out;
  if(!m){out.push(['warn','図鑑に無い名前(表記を確認)']);return out}
  if(RANKS.indexOf(m.r)>RANKS.indexOf(S.rank))out.push(['ng',m.r+'ランク(上限 '+S.rank+')']);
- if(S.banMon.includes(m.n))out.push(['ng','使用禁止キャラ']);
+ if(allBanMon().includes(m.n))out.push(['ng','BANされたモンスター']);
  (e.sk||[]).forEach(k=>{if(!k)return;const b1=hitBan(k);if(b1){out.push(['ng','スキル「'+k+'」が禁止']);return}
   const bt=techOf(k).find(t=>hitBan(t));if(bt)out.push(['ng','スキル「'+k+'」で禁止の「'+bt+'」を覚える']);
   if(!SKN[k])out.push(['warn','スキル「'+k+'」は一覧に無い名前'])});
@@ -99,10 +112,10 @@ function checkMon(e){ // e={n,size,sk:[...]}
   const bad=own.filter(k=>techOf(k).some(t=>hitBan(t)));if(bad.length)out.push(['warn','初期スキル「'+bad.join('・')+'」に禁止技あり→外していればOK'])}
  return out}
 function partyOf(i){return S.party[i]||(S.party[i]=[])}
-function slotsUsed(p){return p.reduce((a,e)=>a+(e.n?(e.size==='L'?2:1):0),0)}
-function partyStatus(i){const p=partyOf(i);const used=slotsUsed(p);let ng=0,warn=0;
- p.forEach(e=>checkMon(e).forEach(c=>c[0]==='ng'?ng++:warn++));if(used>S.slots)ng++;
- return{used,ng,warn,empty:used===0}}
+function slotsUsed(p,st){return p.reduce((a,e)=>a+(e.n&&(!!e.st)===!!st?(e.size==='L'?2:1):0),0)}
+function partyStatus(i){const p=partyOf(i);const used=slotsUsed(p,false),sb=slotsUsed(p,true);let ng=0,warn=0;
+ p.forEach(e=>checkMon(e).forEach(c=>c[0]==='ng'?ng++:warn++));if(used>S.slots)ng++;if(sb>S.stand)ng++;
+ return{used,sb,ng,warn,empty:used+sb===0}}
 
 // ---------- トーナメント ----------
 function seedOrder(n){let a=[1];while(a.length<n){const m=a.length*2+1;a=a.flatMap(x=>[x,m-x])}return a}
@@ -174,7 +187,10 @@ function dl(){if(document.getElementById('bt-dlm'))return '';
 const DL=dl();
 
 function ruleText(){
- return `🏆 ${S.title}(${S.date.replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1/$2')})\n・形式: ${S.fmt==='tour'?'トーナメント':'総当たり'}(${S.players.length}人)\n・ランク: ${S.rank}ランク以下(${RANKS.slice(RANKS.indexOf(S.rank)+1).join('・')||'なし'}は使用禁止)\n・使用禁止スキル/技: ${S.banSk.join('・')||'なし'}\n・使用禁止キャラ: ${S.banMon.join('・')||'なし'}\n・パーティ: ${S.slots}枠(Lサイズは2枠)${S.memo?'\n・'+S.memo:''}`}
+ return `🏆 ${S.title}(${S.date.replace(/^\d+-0?(\d+)-0?(\d+)$/,'$1/$2')})\n・形式: ${S.fmt==='tour'?'トーナメント':'総当たり'}(${S.players.length}人)\n・ランク: ${S.rank}ランク以下(${RANKS.slice(RANKS.indexOf(S.rank)+1).join('・')||'なし'}は使用禁止)\n・スキルBAN: 1人${S.banSkPer}種類(全員に適用)\n・モンスターBAN: 1人${S.banMonPer}体(全員に適用)${S.banSk.length?'\n・共通の禁止スキル/技: '+S.banSk.join('・'):''}${S.banMon.length?'\n・共通の禁止モンスター: '+S.banMon.join('・'):''}\n・パーティ: メイン${S.slots}枠+スタンバイ${S.stand}枠(Lサイズは2枠)・当日までに登録${S.memo?'\n・'+S.memo:''}${banList()}`}
+function banList(){const rows=S.players.map((p,i)=>{const o=pickOf(i);const sk=o.sk.slice(0,S.banSkPer).filter(Boolean),mn=o.mon.slice(0,S.banMonPer).filter(Boolean);
+ return (sk.length||mn.length)?'・'+p+': '+[sk.length?'スキル '+sk.join('・'):'',mn.length?'モンスター '+mn.join('・'):''].filter(Boolean).join(' / '):''}).filter(Boolean);
+ return rows.length?'\n\n【BAN一覧】\n'+rows.join('\n'):''}
 
 function render(){
  const big=document.body.classList.contains('bt-full');
@@ -196,36 +212,52 @@ function render(){
  <div class="bt-row">大会名 <input id="bt-title" value="${esc(S.title)}" style="width:180px"> 日付 <input id="bt-date" type="date" value="${esc(S.date)}"></div>
  <div class="bt-row">形式 <select id="bt-fmt"><option value="tour"${S.fmt==='tour'?' selected':''}>トーナメント</option><option value="rr"${S.fmt==='rr'?' selected':''}>総当たり(リーグ戦)</option></select>
   ランク上限 <select id="bt-rank">${RANKS.map(r=>`<option${r===S.rank?' selected':''}>${r}</option>`).join('')}</select>
-  パーティ枠 <select id="bt-slots">${[3,4,5,6].map(n=>`<option${n===S.slots?' selected':''}>${n}</option>`).join('')}</select></div>
+  メイン枠 <select id="bt-slots">${[3,4,5,6].map(n=>`<option${n===S.slots?' selected':''}>${n}</option>`).join('')}</select>
+  スタンバイ枠 <select id="bt-stand">${[0,1,2,3,4].map(n=>`<option${n===S.stand?' selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="bt-row">BANの数(1人あたり) スキル <select id="bt-bsp">${[0,1,2,3].map(n=>`<option${n===S.banSkPer?' selected':''}>${n}</option>`).join('')}</select>
+  モンスター <select id="bt-bmp">${[0,1,2,3,4].map(n=>`<option${n===S.banMonPer?' selected':''}>${n}</option>`).join('')}</select></div>
  <h3>👥 参加者(${S.players.length}人)</h3>
  <div class="bt-row">${S.players.map((p,i)=>`<span><input class="bt-pl" data-i="${i}" value="${esc(p)}" style="width:118px;border-left:5px solid ${COLORS[i%8]}">${S.players.length>2?`<button class="dng" data-a="delp" data-i="${i}" title="外す">×</button>`:''}</span>`).join('')}
   ${S.players.length<8?'<button data-a="addp">+ 追加</button>':''}</div>
- <h3>🚫 使用禁止スキル・技・特性(名前の一部でOK)</h3>
+ <h3>🚫 全員共通の禁止スキル・技・特性(名前の一部でOK・なくてもOK)</h3>
  <div class="bt-row">${S.banSk.map((b,i)=>`<span class="bt-tag">${esc(b)} <b data-a="delsk" data-i="${i}">×</b></span>`).join('')}
   <input id="bt-sk" list="bt-dlt" placeholder="例: マダンテ" style="width:150px"><button data-a="addsk">追加</button></div>
  <div>候補: ${SUGGEST.filter(s=>!S.banSk.includes(s)).map(s=>`<span class="bt-sug" data-a="sugsk" data-v="${esc(s)}">+ ${esc(s)}</span>`).join('')}</div>
- <h3>⛔ 使用禁止キャラ</h3>
+ <h3>⛔ 全員共通の禁止モンスター(なくてもOK)</h3>
  <div class="bt-row">${S.banMon.map((b,i)=>`<span class="bt-tag">${ico(BY[b])}${esc(b)} <b data-a="delmon" data-i="${i}">×</b></span>`).join('')||'<span style="color:var(--mute)">なし</span>'}
   <input id="bt-mon" list="bt-dlm" placeholder="モンスター名" style="width:160px"><button data-a="addmon">追加</button></div>
  <h3>📝 その他のルール・メモ</h3><textarea id="bt-memo">${esc(S.memo)}</textarea>
  </div>`;
+ // 各自のBAN
+ if(S.banSkPer||S.banMonPer){
+ h+=`<div class="win"><h2>🗳 各自のBAN(スキル${S.banSkPer}種類・モンスター${S.banMonPer}体/人)</h2>
+ <div style="font-size:12.5px;color:var(--mute)">それぞれが選んだBANは<b>全員</b>に適用されます(自分のパーティも含む)。スキルは名前の一部でOK、そのスキルで覚える技も禁止になります。</div>`;
+ S.players.forEach((p,i)=>{const o=pickOf(i);
+  h+=`<div class="bt-mon" style="border-top:1px dashed #2a3166"><b style="color:${COLORS[i%8]};min-width:90px">■ ${esc(p)}</b>
+  ${Array.from({length:S.banSkPer},(_,k)=>`<input class="k" list="bt-dlt" data-bi="${i}" data-bf="sk${k}" value="${esc(o.sk[k]||'')}" placeholder="スキル${S.banSkPer>1?k+1:''}">`).join('')}
+  ${Array.from({length:S.banMonPer},(_,k)=>{const v=o.mon[k]||'';return `${v&&BY[v]?ico(BY[v]):''}<input class="n" list="bt-dlm" data-bi="${i}" data-bf="mon${k}" value="${esc(v)}" placeholder="モンスター${k+1}">${v&&!BY[v]?'<span class="bt-wa">⚠ 図鑑に無い名前</span>':''}`}).join('')}</div>`});
+ h+=`</div>`}
  // パーティ
- h+=`<div class="win"><h2>🐉 当日の使用キャラ(ルールチェック)</h2>
+ h+=`<div class="win"><h2>🐉 当日の使用キャラ(メイン・スタンバイ/ルールチェック)</h2>
  <div class="bt-row"><label><input type="checkbox" id="bt-hide"${S.hide?' checked':''}> 🙈 中身を伏せる(画面共有で他の人に見せない・OK/NGだけ表示)</label></div>
- <div style="font-size:12.5px;color:var(--mute)">名前を入れるとランク・禁止キャラ・スキルで覚える技・特性(LはL特性も)を自動チェック。スキルは3枠まで入力(空欄なら初期スキルを見て注意だけ出します)。</div>`;
+ <div style="font-size:12.5px;color:var(--mute)">当日までにメイン${S.slots}枠とスタンバイ${S.stand}枠を登録してください。名前を入れるとランク・BAN・スキルで覚える技・特性(LはL特性も)を自動チェック。スキルは3枠まで入力(空欄なら初期スキルを見て注意だけ出します)。</div>`;
  S.players.forEach((p,i)=>{const ps=partyStatus(i);const pa=partyOf(i);
   const cls=ps.empty?'':ps.ng?'bad':'ok';
-  h+=`<div class="bt-card ${cls}"><b style="color:${COLORS[i%8]}">■</b> <b>${esc(p)}</b> <span style="font-size:13px">${ps.used}/${S.slots}枠 ${ps.empty?'<span class="bt-wa">未登録</span>':ps.ng?`<span class="bt-ng">❌ NG ${ps.ng}件</span>`:'<span class="bt-ok">✅ ルールOK</span>'}${ps.warn&&!ps.empty?` <span class="bt-wa">⚠ ${ps.warn}</span>`:''}</span>`;
+  h+=`<div class="bt-card ${cls}"><b style="color:${COLORS[i%8]}">■</b> <b>${esc(p)}</b> <span style="font-size:13px">メイン${ps.used}/${S.slots}・スタンバイ${ps.sb}/${S.stand} ${ps.empty?'<span class="bt-wa">未登録</span>':ps.ng?`<span class="bt-ng">❌ NG ${ps.ng}件</span>`:'<span class="bt-ok">✅ ルールOK</span>'}${ps.warn&&!ps.empty?` <span class="bt-wa">⚠ ${ps.warn}</span>`:''}</span>`;
   if(S.hide){h+=`<div style="color:var(--mute);font-size:13px">🙈 伏せています(${pa.filter(e=>e.n).length}体)</div></div>`;return}
-  pa.forEach((e,j)=>{const cs=checkMon(e);const m=BY[e.n];
+  [false,true].forEach(st=>{if(st&&!S.stand&&!pa.some(e=>e.st))return;
+  h+=`<div style="margin-top:6px;font-weight:bold;color:${st?'#9fb4ff':'var(--gold)'}">${st?'💤 スタンバイ':'⚔️ メイン'}</div>`;
+  pa.forEach((e,j)=>{if(!!e.st!==st)return;const cs=checkMon(e);const m=BY[e.n];
    h+=`<div class="bt-mon">${ico(m)}<input class="n" list="bt-dlm" data-i="${i}" data-j="${j}" data-f="n" value="${esc(e.n)}" placeholder="モンスター">
    ${m?`<span style="font-size:12.5px;color:var(--mute)">${m.r}・${esc(m.f)}</span>`:''}
    <select data-i="${i}" data-j="${j}" data-f="size"><option${e.size!=='L'?' selected':''}>S</option><option${e.size==='L'?' selected':''}>L</option></select>
    ${[0,1,2].map(k=>`<input class="k" list="bt-dls" data-i="${i}" data-j="${j}" data-f="sk${k}" value="${esc((e.sk||[])[k]||'')}" placeholder="スキル${k+1}">`).join('')}
    <button class="dng" data-a="delm" data-i="${i}" data-j="${j}">×</button>
+   <button data-a="swap" data-i="${i}" data-j="${j}" title="メイン⇔スタンバイ">${st?'⬆ メインへ':'⬇ スタンバイへ'}</button>
    <div style="width:100%">${cs.map(c=>`<span class="${c[0]==='ng'?'bt-ng':'bt-wa'}">${c[0]==='ng'?'❌':'⚠'} ${esc(c[1])}</span>`).join(' ')||(e.n?'<span class="bt-ok">✅ OK</span>':'')}</div></div>`});
-  if(slotsUsed(pa)>S.slots)h+=`<div class="bt-ng">❌ 枠オーバー(${slotsUsed(pa)}/${S.slots})</div>`;
-  h+=`<button data-a="addm" data-i="${i}">+ モンスターを追加</button></div>`});
+  const u=slotsUsed(pa,st),mx=st?S.stand:S.slots;if(u>mx)h+=`<div class="bt-ng">❌ 枠オーバー(${u}/${mx})</div>`;
+  h+=`<button data-a="addm" data-i="${i}" data-st="${st?1:0}">+ ${st?'スタンバイ':'メイン'}に追加</button>`});
+  h+=`</div>`});
  h+=`</div>`;
  // 抽選+表
  if(S.fmt==='tour')h+=tourHTML();else h+=rrHTML();
@@ -323,12 +355,13 @@ box.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
  if(a==='spin'){spin();return}
  if(a==='spinall'){if(confirm('残りを一気に抽選しますか?'))spinAll();return}
  if(a==='addp'){S.players.push('プレイヤー'+(S.players.length+1));setupChanged()}
- if(a==='delp'){if(!confirm(S.players[i]+' を外しますか?(抽選と結果はリセット)'))return;S.players.splice(i,1);const np={};Object.keys(S.party).forEach(k=>{k=+k;if(k<i)np[k]=S.party[k];else if(k>i)np[k-1]=S.party[k]});S.party=np;setupChanged()}
+ if(a==='delp'){if(!confirm(S.players[i]+' を外しますか?(抽選と結果はリセット)'))return;S.players.splice(i,1);PER.forEach(g=>{const np={};Object.keys(S[g]||{}).forEach(k=>{k=+k;if(k<i)np[k]=S[g][k];else if(k>i)np[k-1]=S[g][k]});S[g]=np});setupChanged()}
  if(a==='addsk'||a==='sugsk'){const v=(a==='sugsk'?el.dataset.v:document.getElementById('bt-sk').value).trim();if(v&&!S.banSk.includes(v))S.banSk.push(v)}
  if(a==='delsk')S.banSk.splice(i,1);
  if(a==='addmon'){const v=document.getElementById('bt-mon').value.trim();if(v&&!S.banMon.includes(v))S.banMon.push(v)}
  if(a==='delmon')S.banMon.splice(i,1);
- if(a==='addm')partyOf(i).push({n:'',size:'S',sk:['','','']});
+ if(a==='addm')partyOf(i).push({n:'',size:'S',sk:['','',''],st:el.dataset.st==='1'});
+ if(a==='swap'){const e=partyOf(i)[j];e.st=!e.st}
  if(a==='delm')partyOf(i).splice(j,1);
  if(a==='win'){const id=el.dataset.m,p=+el.dataset.p;S.res[id]=S.res[id]===p?null:p;
   // 後ろの回の結果で、もう出られない人が勝者になっているものを消す
@@ -340,6 +373,8 @@ box.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(!el)
 box.addEventListener('change',ev=>{const el=ev.target;
  if(el.id==='bt-title')S.title=el.value;else if(el.id==='bt-date')S.date=el.value;
  else if(el.id==='bt-fmt'){S.fmt=el.value}else if(el.id==='bt-rank')S.rank=el.value;else if(el.id==='bt-slots')S.slots=+el.value;
+ else if(el.id==='bt-stand')S.stand=+el.value;else if(el.id==='bt-bsp')S.banSkPer=+el.value;else if(el.id==='bt-bmp')S.banMonPer=+el.value;
+ else if(el.dataset.bf){const o=pickOf(+el.dataset.bi);const f=el.dataset.bf;const k=+f.replace(/\D/g,'');(f.startsWith('sk')?o.sk:o.mon)[k]=el.value.trim()}
  else if(el.id==='bt-memo')S.memo=el.value;else if(el.id==='bt-hide')S.hide=el.checked;
  else if(el.classList.contains('bt-pl'))S.players[+el.dataset.i]=el.value.trim()||('プレイヤー'+(+el.dataset.i+1));
  else if(el.dataset.f){const e=partyOf(+el.dataset.i)[+el.dataset.j];const f=el.dataset.f;if(f==='n')e.n=el.value.trim();else if(f==='size')e.size=el.value;else{e.sk=e.sk||['','',''];e.sk[+f.slice(2)]=el.value.trim()}}
